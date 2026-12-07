@@ -201,6 +201,16 @@
         ? ($local(\App\Support\Thumbnailer::url($inspection->vehicle_image, 900)) ?: $local($inspection->vehicleImageUrl()))
         : ($photos[0]['file'] ?? null);
     $coverImg = $coverImg ?: (is_file(public_path('img/pdf_design/cover-photo.webp')) ? public_path('img/pdf_design/cover-photo.webp') : null);
+    // dompdf has no object-fit: size the image to fit a 350 x 220 box keeping its
+    // aspect ratio, so it is shown whole instead of stretched.
+    $coverW = 350; $coverH = 220;
+    if ($coverImg && ($sz = @getimagesize($coverImg)) && $sz[0] > 0 && $sz[1] > 0) {
+        $k = min(350 / $sz[0], 220 / $sz[1]);
+        $coverW = (int) round($sz[0] * $k);
+        $coverH = (int) round($sz[1] * $k);
+    }
+    $coverCar = '<div class="car" style="width:'.$coverW.'px;"><img class="photo" src="'.e($coverImg).'" alt="" style="width:'.$coverW.'px;height:'.$coverH.'px;">'
+        .'<span class="inspected"><span style="font-family:\'DejaVu Sans\';">&#10003;</span> INSPECTED</span></div>';
 
     // ---- per-area summary notes, with the screen report's icons ----
     $areaIcon = function ($name) use ($svgImg) {
@@ -388,8 +398,8 @@
     .rc-photo-meta td + td { border-{{ $start }}: 1px solid #449a79; }
     .rc-photo-meta .k { font-family: {!! $fSemi !!}; font-size: 8.5px; letter-spacing: .6px; color: #cdeedb; text-transform: uppercase; }
     .rc-photo-meta .v { font-family: {!! $fBody !!}; font-weight: bold; font-size: 12px; color: #fff; margin-top: 3px; }
-    .car { position: relative;border-radius: 14px;overflow: hidden;min-height: 180px;max-width: 350px;margin: 0 auto;}
-    .car img.photo { width: 100%; height: 220px; border-radius: 14px; }
+    .car { position: relative;border-radius: 14px;overflow: hidden;max-width: 350px;margin: 0 auto;}
+    .car img.photo { display: block; border-radius: 14px; }
     .inspected { position: absolute; top: 12px; {{ $end }}: 12px; background: #2fa84f; color: #fff; font-family: {!! $fSemi !!};
         font-size: 10px; letter-spacing: .4px; padding: 4px 12px; border-radius: 12px; }
     .gauge-score { font-family: 'Poppins ExtraBold', {!! $fBody !!}; font-size: 30px; color: #fff; text-align: center; margin-top: -40px; }
@@ -534,7 +544,7 @@
                 </td>
                 <td style="vertical-align:middle;">
                     @if ($coverImg)
-                        <div class="car"><img class="photo" src="{{ $coverImg }}" alt=""><span class="inspected"><span style="font-family:'DejaVu Sans';">&#10003;</span> INSPECTED</span></div>
+                        {!! $coverCar !!}
                     @endif
                 </td>
             @else
@@ -548,7 +558,7 @@
                     {{-- Same image box as the gauge layout (Comprehensive): at most
                          350 x 220, centred in its half. --}}
                     <td style="width:50%;vertical-align:middle;">
-                        <div class="car"><img class="photo" src="{{ $coverImg }}" alt=""><span class="inspected"><span style="font-family:'DejaVu Sans';">&#10003;</span> INSPECTED</span></div>
+                        {!! $coverCar !!}
                     </td>
                 @endif
             @endif

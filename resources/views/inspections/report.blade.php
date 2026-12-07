@@ -480,7 +480,7 @@
         .cover .vcard{ display:flex; width:100%; margin-bottom:18px; background:#fff; border-radius:16px; overflow:hidden; text-align:left;
             box-shadow:0 18px 44px rgba(0,0,0,.28); }
         .cover .vcard__media{ flex:0 0 52%; min-height:320px; background:#eef1f5; }
-        .cover .vcard__media img{ width:100%; height:100%; object-fit:cover; display:block; }
+        .cover .vcard__media img{ width:100%; height:100%; object-fit:contain; display:block; }
         .cover .vcard__body{ flex:1 1 auto; min-width:0; padding:24px 26px; display:flex; flex-direction:column; }
         .cover .vcard__eyebrow{ font-size:10.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--brand-2); }
         .cover .vcard__title{ font-family:'Quicksand',sans-serif; font-size:24px; font-weight:700; color:#00263d; line-height:1.2; margin-top:4px; }
@@ -646,7 +646,7 @@
         .rc-hero__gauge .cover-gauge{ max-width:260px; }
         .rc-hero__car{ flex:1 1 auto; position:relative; border-radius:14px; overflow:hidden;
             background:#0c2136; min-height:180px; max-width:350px; margin:0 auto; }
-        .rc-hero__car > img{ width:100%; height:100%; max-height:220px; object-fit:cover; display:block; }
+        .rc-hero__car > img{ width:100%; height:100%; max-height:220px; object-fit:contain; display:block; }
         /* Gauge off (template without the Calculated Overall Verdict): the image is
            the whole band, so it gets a fixed banner height instead of the 40/60 split. */
         .rc-hero--nogauge .rc-hero__car{ min-height:0; }
