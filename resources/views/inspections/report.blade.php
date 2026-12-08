@@ -829,7 +829,7 @@
             .vs-grid{ grid-template-columns:1fr; }
             .rc-card__cols{ flex-direction:column; gap:0; }
             .rc-card__cols > .rc-kv{ flex:1 1 auto; }
-        }
+        }  
 
         @page{ size:A4; margin:0; }
         @media print{
