@@ -233,11 +233,13 @@
         ? ($local(\App\Support\Thumbnailer::url($inspection->vehicle_image, 900)) ?: $local($inspection->vehicleImageUrl()))
         : ($photos[0]['file'] ?? null);
     $coverImg = $coverImg ?: (is_file(public_path('img/pdf_design/cover-photo.webp')) ? public_path('img/pdf_design/cover-photo.webp') : null);
-    // dompdf has no object-fit: size the image to fit a 350 x 220 box keeping its
-    // aspect ratio, so it is shown whole instead of stretched.
-    $coverW = 350; $coverH = 220;
+    // dompdf has no object-fit: "contain" by hand — size the image to fit the
+    // cover box (200 x 220, the .car max-width) keeping its aspect ratio, so it
+    // is shown whole instead of cropped or stretched.
+    $coverBoxW = 200; $coverBoxH = 220;
+    $coverW = $coverBoxW; $coverH = $coverBoxH;
     if ($coverImg && ($sz = @getimagesize($coverImg)) && $sz[0] > 0 && $sz[1] > 0) {
-        $k = min(350 / $sz[0], 220 / $sz[1]);
+        $k = min($coverBoxW / $sz[0], $coverBoxH / $sz[1]);
         $coverW = (int) round($sz[0] * $k);
         $coverH = (int) round($sz[1] * $k);
     }
@@ -435,7 +437,7 @@
     .rc-photo-meta .k { font-family: {!! $fSemi !!}; font-size: 8.5px; letter-spacing: .6px; color: #cdeedb; text-transform: uppercase; }
     .rc-photo-meta .v { font-family: {!! $fBody !!}; font-weight: bold; font-size: 12px; color: #fff; margin-top: 3px; }
     .car { position: relative;border-radius: 14px;overflow: hidden;max-width: 200px;margin: 0 auto;}
-    .car img.photo { display: block; border-radius: 14px; width: 100%; height: auto; object-fit: cover; object-position: center; }
+    .car img.photo { display: block; border-radius: 14px; object-fit: contain; object-position: center; }
     .inspected { position: absolute; top: 12px; {{ $end }}: 12px; background: #2fa84f; color: #fff; font-family: {!! $fSemi !!};
         font-size: 10px; letter-spacing: .4px; padding: 4px 12px; border-radius: 12px; }
     .gauge-score { font-family: 'Roboto Black', {!! $fBody !!}; font-size: 30px; color: #fff; text-align: center; margin-top: -40px; }
