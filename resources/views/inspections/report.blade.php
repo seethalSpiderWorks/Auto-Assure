@@ -328,9 +328,9 @@
         .doc-tag{ color:#aab0bb; font-family:'Quicksand',sans-serif; font-weight:500; font-size:12px; }
 
         /* ---- dark section bar (navy w/ emerald accent edge) ---- */
-        .sec-bar{ background:var(--brand); color:#fff; border-radius:10px; padding:10px; margin:0 0 18px;
+        .sec-bar{ background:var(--brand); color:#fff; border-radius:10px; padding:7px 10px; margin:0 0 18px;
             box-shadow:inset 5px 0 0 var(--brand-2); display:flex; align-items:center; justify-content:space-between; }
-        .sec-bar .en{ font-family:'Quicksand',sans-serif; font-weight:600; font-size:16px; }
+        .sec-bar .en{ font-family:'Quicksand',sans-serif; font-weight:600; font-size:15px; }
         .sec-bar .ar{ font-size:14px; color:#cfd4dc; font-weight:400; }
 
         /* ---- per-section banner image ---- */
@@ -574,7 +574,7 @@
             .page{ padding:16px 14px 20px; }
             .card{ padding:16px 16px; }
             .make-h{ font-size:20px; }
-            .sec-bar .en{ font-size:16px; }
+            .sec-bar .en{ font-size:15px; }
 
             /* two-column card grids collapse to a single column */
             .grid2 > .item-card{ flex:1 1 100%; min-width:100%; }
@@ -639,10 +639,10 @@
         .rc-photo-meta-wrap{padding:16px 34px 0;}
         .rc-photo-meta{ display:flex; flex-wrap:wrap;  background:var(--brand);
             border:1px solid rgba(255,255,255,.18); border-radius:12px; overflow:hidden; }
-        .rc-photo-meta .cell{ flex:1 1 0; min-width:140px; padding:10px 16px; }
+        .rc-photo-meta .cell{ flex:1 1 0; min-width:140px; padding:7px 16px; }
         .rc-photo-meta .cell + .cell{ border-left:1px solid rgba(255,255,255,.22); }
         .rc-photo-meta .k{ font-size:9.5px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:#cdeedb; }
-        .rc-photo-meta .v{ font-size:13.5px; font-weight:700; color:#fff; margin-top:3px; word-break:break-word; }
+        .rc-photo-meta .v{ font-size:13.5px; line-height:14px; font-weight:700; color:#fff; margin-top:3px; word-break:break-word; }
         [dir="rtl"] .rc-photo-meta .cell + .cell{ border-left:0; border-right:1px solid rgba(255,255,255,.22); }
 
         /* ---- hero band (navy — sits directly on the cover canvas) ---- */
@@ -651,6 +651,13 @@
             background:linear-gradient(160deg,var(--navy-2) 0%,var(--bar) 58%,#001a2b 100%); border-radius:14px; }
         .rc-hero__gauge{ flex:0 0 34%; max-width:34%; text-align:center; }
         .rc-hero__gauge .cover-gauge{ max-width:260px; }
+        /* ring gauge (score + condition centred inside the progress ring) */
+        .rc-ring{ position:relative; max-width:300px; margin:0 auto; }
+        .ring-svg{ width:100%; display:block; }
+        .ring-center{ position:absolute; top:50%; left:0; right:0; transform:translateY(-50%); text-align:center; }
+        .ring-score{ font-weight:800; font-size:44px; line-height:1; color:#fff; }
+        .ring-score span{ font-size:20px; font-weight:700; color:#8ea3b5; margin-left:2px; }
+        .ring-cond{ margin-top:8px; font-weight:700; font-size:16px; }
         /* middle column: vehicle name/year/region + rating + recommendation (on navy) */
         .rc-hero__meta{ flex:1 1 0; min-width:0; color:#fff; }
         .rc-hero__meta .vm-name{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:20px; line-height:1.15; margin-bottom:10px; }
@@ -690,6 +697,15 @@
         .rc-gauge-legend{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:14px;
             font-size:8px; font-weight:600; color:#c2cede; }
         .rc-gauge-legend i{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+
+        /* ---- Vehicle Summary: tile grid (label on top, bold value below) ---- */
+        .vs-card{ flex:1 1 auto; background:#fff; border:1px solid #e7eaef; border-radius:14px; padding:16px 18px;
+             }
+        .vs-head{ font-weight:700; font-size:15px; color:var(--brand); margin-bottom:12px; }
+        .vs-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+        .vs-tile{ background:#f3f4f6; border-radius:10px; padding:10px 14px; min-width:0; }
+        .vs-tile .k{ font-size:11px; color:#8b93a1; margin-bottom:4px; }
+        .vs-tile .v{ font-size:13px; font-weight:700; color:#1c2431; overflow-wrap:anywhere; }
 
         /* ---- info cards (Vehicle Summary + <Make> Details) ---- */
         .rc-cards{ display:flex; gap:16px; padding:2px 34px 16px; align-items:stretch; }
@@ -732,7 +748,7 @@
         /* ---- inspector comment ---- */
         .rc-comment{ margin:0 34px 18px; background:#fff; border-radius:12px; overflow:hidden;
             border:2px solid var(--brand-2); box-shadow:0 8px 22px rgba(0,0,0,.22); }
-        .rc-comment__head{ display:flex; align-items:center; gap:10px; background:var(--brand); color:#fff; padding:11px 18px; }
+        .rc-comment__head{ display:flex; align-items:center; gap:10px; background:var(--brand); color:#fff; padding:7px 18px; }
         .rc-comment__head .t{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:15px; }
         .rc-comment__body{ padding:10px; font-size:12px; line-height:1.7; color:#2b3340; white-space:pre-line; }
 
@@ -788,6 +804,7 @@
         {{-- Tablets and phones: the Vehicle Summary grid becomes one list, in the
              same order as the columns read on a wide screen. --}}
         @media screen and (max-width:768px){
+            .vs-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
             .rc-kvgrid{ grid-auto-flow:row; grid-template-rows:none !important; grid-template-columns:1fr; }
             .rc-kvi.is-last{ border-bottom:1px solid #eef0f4; }
             .rc-kvi:last-child{ border-bottom:none; }
@@ -809,6 +826,7 @@
 
         {{-- On phones the data columns stack into a single readable list. --}}
         @media screen and (max-width:480px){
+            .vs-grid{ grid-template-columns:1fr; }
             .rc-card__cols{ flex-direction:column; gap:0; }
             .rc-card__cols > .rc-kv{ flex:1 1 auto; }
         }
@@ -923,40 +941,18 @@
                 // with the score.
                 if ($useWeighted) { $cColor = $weightedVerdict['band']['color']; $condColor = $cColor; }
 
-                // Gauge geometry (225°..-45° sweep).
-                $cx = 200; $cy = 170;
-                $rBand = 150; $rMinO = 133; $rMinI = 126; $rMajI = 116; $rLabel = 102; $rNeedle = 112;
-                $ang = fn ($v) => deg2rad(225 - 2.7 * max(0, min(100, $v)));
-                $pt  = function ($v, $rr) use ($cx, $cy, $ang) {
-                    $a = $ang($v);
+                // Ring gauge geometry: a near-full circle (60° gap at the bottom), the
+                // progress arc filled in the score's band colour over a dark track.
+                $cx = 200; $cy = 200; $rr = 150;
+                $ra = fn ($v) => deg2rad(240 - 3.0 * max(0, min(100, $v)));
+                $pt = function ($v) use ($cx, $cy, $rr, $ra) {
+                    $a = $ra($v);
                     return [round($cx + $rr * cos($a), 1), round($cy - $rr * sin($a), 1)];
                 };
-                [$ax, $ay] = $pt(0, $rBand); [$bx, $by] = $pt(100, $rBand);
-                $arc = "M {$ax} {$ay} A {$rBand} {$rBand} 0 1 1 {$bx} {$by}";
-                $na = $ang($scoreF); $nperp = $na + M_PI / 2; $nw = 6.5;
-                [$ntx, $nty] = $pt($scoreF, $rNeedle);
-                $nblx = round($cx + $nw * cos($nperp), 1); $nbly = round($cy - $nw * sin($nperp), 1);
-                $nbrx = round($cx - $nw * cos($nperp), 1); $nbry = round($cy + $nw * sin($nperp), 1);
-
-                // Weighted gauge: arc painted as the real VERDICT_BANDS zones (each
-                // contiguous from its own min to the next band's min), low→high, so the
-                // needle sits in its band and the legend matches. Empty for overall-rating
-                // templates, which keep the even-split arc + legend.
-                $gaugeZones = [];
-                $gaugeLegend = [];
-                if ($useWeighted) {
-                    $ascBands = array_reverse(Inspection::VERDICT_BANDS);
-                    foreach ($ascBands as $bi => $b) {
-                        $zEnd = isset($ascBands[$bi + 1]) ? (float) $ascBands[$bi + 1]['min'] : 100.0;
-                        [$zx1, $zy1] = $pt((float) $b['min'], $rBand);
-                        [$zx2, $zy2] = $pt($zEnd, $rBand);
-                        $gaugeZones[]  = ['color' => $b['color'], 'd' => "M {$zx1} {$zy1} A {$rBand} {$rBand} 0 0 1 {$zx2} {$zy2}"];
-                        $gaugeLegend[] = ['color' => $b['color'], 'label' => $isAr ? $b['condition_ar'] : $b['condition']];
-                    }
-                }
-                // Needle takes the score's band colour (it sits in the inner navy area,
-                // clear of the colour ring, so it stays visible).
-                $needleColor = $cColor;
+                [$ax, $ay] = $pt(0); [$bx, $by] = $pt(100); [$sx, $sy] = $pt($scoreF);
+                $ringTrack = "M {$ax} {$ay} A {$rr} {$rr} 0 1 1 {$bx} {$by}";
+                $lp = $scoreF * 3.0 > 180 ? 1 : 0;
+                $ringProg = $scoreF > 0 ? "M {$ax} {$ay} A {$rr} {$rr} 0 {$lp} 1 {$sx} {$sy}" : null;
 
                 // Hero vehicle image (falls back to a report photo, then the stock art).
                 $coverVehImg = $inspection->vehicleImageUrl()
@@ -1020,44 +1016,19 @@
                 <div class="rc-hero{{ $usesCalculated ? '' : ' rc-hero--nogauge' }}">
                     @if ($usesCalculated)
                     <div class="rc-hero__gauge">
-                        <svg class="cover-gauge" viewBox="0 0 400 300" width="100%" role="img" aria-label="Overall rating {{ $scoreLbl }} of 100">
-                            @if (! empty($gaugeZones))
-                                @foreach ($gaugeZones as $z)
-                                    <path d="{{ $z['d'] }}" fill="none" stroke="{{ $z['color'] }}" stroke-width="22" stroke-linecap="butt"/>
-                                @endforeach
-                            @else
-                                <path d="{{ $arc }}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="22" stroke-linecap="round"/>
-                                <path pathLength="100" d="{{ $arc }}" fill="none" stroke="{{ $cColor }}" stroke-width="22"
-                                      stroke-linecap="round" stroke-dasharray="{{ $scoreF }} 100" stroke-dashoffset="0"/>
-                            @endif
-                            @for ($v = 0; $v <= 100; $v += 2.5)
-                                @php [$mox,$moy] = $pt($v,$rMinO); [$mix,$miy] = $pt($v,$rMinI); @endphp
-                                <line x1="{{ $mox }}" y1="{{ $moy }}" x2="{{ $mix }}" y2="{{ $miy }}" stroke="rgba(255,255,255,.28)" stroke-width="1.4"/>
-                            @endfor
-                            @for ($v = 0; $v <= 100; $v += 10)
-                                @php [$Mox,$Moy] = $pt($v,$rMinO); [$Mix,$Miy] = $pt($v,$rMajI); [$lx2,$ly2] = $pt($v,$rLabel); @endphp
-                                <line x1="{{ $Mox }}" y1="{{ $Moy }}" x2="{{ $Mix }}" y2="{{ $Miy }}" stroke="rgba(255,255,255,.5)" stroke-width="2.2"/>
-                                <text x="{{ $lx2 }}" y="{{ $ly2 }}" font-size="12" font-weight="600" fill="#c2cede" text-anchor="middle" dominant-baseline="central" font-family="Poppins,sans-serif">{{ $v }}</text>
-                            @endfor
-                            <polygon points="{{ $ntx }},{{ $nty }} {{ $nblx }},{{ $nbly }} {{ $nbrx }},{{ $nbry }}" fill="{{ $needleColor }}"/>
-                            <circle cx="{{ $cx }}" cy="{{ $cy }}" r="10" fill="#fff" stroke="{{ $needleColor }}" stroke-width="3"/>
-                        </svg>
-                        <div style="margin-top:-34px;">
-                            <div class="rc-gauge-score">{{ $scoreLbl }}<span> / 100</span></div>
-                            <div class="rc-gauge-pill" style="color:{{ $condColor }}; border-color:{{ $condColor }}; background:{{ $condColor }}1f;">{{ $L($condition) }}</div>
-                        </div>
-                        <div class="rc-gauge-legend">
-                            @if (! empty($gaugeLegend))
-                                @foreach ($gaugeLegend as $lg)
-                                    <span><i style="background:{{ $lg['color'] }}"></i>{{ $lg['label'] }}</span>
-                                @endforeach
-                            @else
-                                <span><i style="background:#e0483d"></i>{{ $L('Poor') }}</span>
-                                <span><i style="background:#efb008"></i>{{ $L('Fair') }}</span>
-                                <span><i style="background:#f2903f"></i>{{ $L('Good') }}</span>
-                                <span><i style="background:#5ab84d"></i>{{ $L('Very Good') }}</span>
-                                <span><i style="background:#2fa84f"></i>{{ $L('Excellent') }}</span>
-                            @endif
+                        {{-- Ring gauge: progress arc in the score's band colour over a dark
+                             track, with the score and condition centred inside. --}}
+                        <div class="rc-ring">
+                            <svg class="ring-svg" viewBox="0 0 400 400" role="img" aria-label="Overall rating {{ $scoreLbl }} of 100">
+                                <path d="{{ $ringTrack }}" fill="none" stroke="#1e3d4d" stroke-width="28" stroke-linecap="round"/>
+                                @if ($ringProg)
+                                    <path d="{{ $ringProg }}" fill="none" stroke="{{ $cColor }}" stroke-width="28" stroke-linecap="round"/>
+                                @endif
+                            </svg>
+                            <div class="ring-center">
+                                <div class="ring-score">{{ $scoreLbl }}<span>/100</span></div>
+                                <div class="ring-cond" style="color:{{ $cColor }};@unless($isAr) letter-spacing:2px;@endunless">{{ $isAr ? $L($condition) : strtoupper($L($condition)) }}</div>
+                            </div>
                         </div>
                     </div>
                     {{-- middle column: vehicle name/year/region + rating + recommendation --}}
@@ -1095,25 +1066,17 @@
                 </div>
                 @if ($usesCalculated)</div>@endif
 
-                {{-- ---------- info cards ---------- --}}
+                {{-- ---------- Vehicle Summary (tile grid) ---------- --}}
                 <div class="rc-cards">
-                    <div class="rc-card">
-                        <div class="rc-card__head">
-                            <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 1 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>
-                            <span class="t">{{ $L('Vehicle Summary') }}   </span>
-                        </div>
-
-                        <div class="rc-card__body">
-                            {{-- One grid, filled column by column: rows are shared across the
-                                 columns, so a value that wraps on one side keeps the rows level
-                                 on the other. Stacks into a single list on small screens. --}}
-                            <div class="rc-kvgrid" style="grid-template-rows:repeat({{ $dataPer }}, auto);">
-                                @foreach ($dataRows as $sp)
-                                    <div class="rc-kvi{{ ($loop->iteration % $dataPer === 0 || $loop->last) ? ' is-last' : '' }}{{ $loop->index % $dataPer === 0 ? ' is-first' : '' }}{{ intdiv($loop->index, $dataPer) === 1 ? ' is-alt' : '' }}">
-                                        <span class="k">{{ $L($sp[0]) }}</span><span class="v"><bdi>{{ $sp[1] }}</bdi></span>
-                                    </div>
-                                @endforeach
-                            </div>
+                    <div class="vs-card">
+                        <div class="vs-head">{{ $L('Vehicle Summary') }}</div>
+                        <div class="vs-grid">
+                            @foreach ($dataRows as $sp)
+                                <div class="vs-tile">
+                                    <div class="k">{{ $L($sp[0]) }}</div>
+                                    <div class="v"><bdi>{{ $sp[1] }}</bdi></div>
+                                </div>
+                            @endforeach
                         </div>
                     </div>
                 </div>
@@ -1227,6 +1190,70 @@
                             <span style="font-family:'Quicksand',sans-serif; font-weight:700; color:#1c2431; font-size:13px;">{{ $an['name'] }}</span>
                         </div>
                         <div style="white-space:pre-line; color:#475467; line-height:1.6; font-size:11.5px; padding-left:2px;">{{ $an['note'] }}</div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
+{{-- ============================== DAMAGE POINTS ============================== --}}
+        {{-- Prints directly under the Inspection Summary (client request). The colour
+             key travels with the diagrams — the dots mean nothing to a reader without
+             it. Nothing renders unless a diagram has actually been saved. --}}
+        @php
+            // Diagram names and the palette come from Damage Setup. A diagram deleted
+            // there is still printed if this inspection was marked on it — the saved
+            // PNG lives under the inspection, so the record stays intact.
+            $damageNames = [];
+            $damageKeys = [];
+            $damageSection = [];
+            $inspectionTypeId = $inspection->inspection_type_id;
+            $allDiagrams = \App\Models\DamageDiagram::with('sections')->ordered()->get()->keyBy('key');
+            foreach (array_keys($inspection->damageImages()) as $dv) {
+                $dgm = $inspection->diagramForView($dv, $allDiagrams);
+                if (! $dgm) { continue; }
+                // A view saved on the retired Under Body keeps its own name.
+                $damageNames[$dv] = $dgm->key === $dv ? $dgm->name : Str::headline($dv);
+                $damageKeys[$dv] = $inspection->damageKey($dgm, $dv);
+                $damageSection[$dv] = optional($dgm->sections->firstWhere('inspection_type_id', $inspectionTypeId))->section_name;
+            }
+
+            $damageDiagrams = [];
+            foreach ($inspection->damageImages() as $dv => $dPath) {
+                try {
+                    if ($dPath && Storage::disk('public')->exists($dPath)) {
+                        $damageDiagrams[] = [
+                            'label' => $damageNames[$dv] ?? Str::headline($dv),
+                            'section' => $damageSection[$dv] ?? null,
+                            'url' => $inspection->damageDiagramUrl($dv),
+                            'key' => $damageKeys[$dv] ?? collect(),
+                        ];
+                    }
+                } catch (\Throwable $e) { /* unreadable disk — leave it out */ }
+            }
+        @endphp
+        @if (! empty($damageDiagrams))
+        <div class="page">
+            <div class="sec-bar"><span class="en">{{ $L($basicReport ? 'Paint Inspection Images' : 'Damage Points') }}</span></div>
+            {{-- Diagrams are capped in height so the body and the under-body views
+                 share one printed page instead of taking a page each. --}}
+            <div class="card" style="break-inside:avoid;">
+                @foreach ($damageDiagrams as $d)
+                    <div style="margin-bottom:{{ $loop->last ? '0' : '14px' }};break-inside:avoid;">
+                        <div style="font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#3b4655;font-weight:700;margin-bottom:6px;">
+                            {{ $d['label'] }}@if($d['section'])<span > — {{ $d['section'] }}</span>@endif
+                        </div>
+                        @if ($d['key']->isNotEmpty())
+                            <div style="display:flex;flex-wrap:wrap;gap:5px 14px;margin-bottom:8px;">
+                                @foreach ($d['key'] as $kc)
+                                    <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#3b4655;">
+                                        <span style="width:11px;height:11px;border-radius:50%;background:{{ $kc->colour }};border:1px solid #8a94a3;display:inline-block;"></span>
+                                        <strong style="font-weight:600;">{{ $kc->label }}</strong>@if($kc->description)<span style="color:#6b7280;"> — {{ $kc->description }}</span>@endif
+                                    </span>
+                                @endforeach
+                            </div>
+                        @endif
+                        <img src="{{ $d['url'] }}" alt="{{ $d['label'] }} damage diagram " style="display:block;max-width:80%;max-height:300px;width:auto;height:auto;margin:0 auto;">
                     </div>
                 @endforeach
             </div>
@@ -1529,75 +1556,7 @@
         </div>
 @endif
 
-{{-- ============================== DAMAGE POINTS ============================== --}}
-        {{-- The marked-up body diagrams from the inspection screen, printed after the
-             detailed checklist. The colour key travels with them — the dots mean
-             nothing to a reader without it. Nothing renders unless a diagram has
-             actually been saved, so reports without one are unchanged. --}}
-        @php
-            // Diagram names and the palette come from Damage Setup. A diagram deleted
-            // there is still printed if this inspection was marked on it — the saved
-            // PNG lives under the inspection, so the record stays intact.
-            // One key per diagram: the body and the chassis are graded on different
-            // scales, so a single merged legend would be wrong. Built before the loop
-            // below, which reads it.
-            $damageNames = [];
-            $damageKeys = [];
-            $damageSection = [];
-            // The section a diagram sits in depends on the template, so read it
-            // off this inspection's own template.
-            $inspectionTypeId = $inspection->inspection_type_id;
-            $allDiagrams = \App\Models\DamageDiagram::with('sections')->ordered()->get()->keyBy('key');
-            foreach (array_keys($inspection->damageImages()) as $dv) {
-                $dgm = $inspection->diagramForView($dv, $allDiagrams);
-                if (! $dgm) { continue; }
-                // A view saved on the retired Under Body keeps its own name.
-                $damageNames[$dv] = $dgm->key === $dv ? $dgm->name : Str::headline($dv);
-                $damageKeys[$dv] = $inspection->damageKey($dgm, $dv);
-                $damageSection[$dv] = optional($dgm->sections->firstWhere('inspection_type_id', $inspectionTypeId))->section_name;
-            }
-
-            $damageDiagrams = [];
-            foreach ($inspection->damageImages() as $dv => $dPath) {
-                try {
-                    if ($dPath && Storage::disk('public')->exists($dPath)) {
-                        $damageDiagrams[] = [
-                            'label' => $damageNames[$dv] ?? Str::headline($dv),
-                            'section' => $damageSection[$dv] ?? null,
-                            'url' => $inspection->damageDiagramUrl($dv),
-                            'key' => $damageKeys[$dv] ?? collect(),
-                        ];
-                    }
-                } catch (\Throwable $e) { /* unreadable disk — leave it out */ }
-            }
-        @endphp
-        @if (! empty($damageDiagrams))
-        <div class="page">
-            <div class="sec-bar"><span class="en">{{ $L($basicReport ? 'Paint Inspection Images' : 'Damage Points') }}</span></div>
-            {{-- Diagrams are capped in height so the body and the under-body views
-                 share one printed page instead of taking a page each. --}}
-            <div class="card" style="break-inside:avoid;">
-                @foreach ($damageDiagrams as $d)
-                    <div style="margin-bottom:{{ $loop->last ? '0' : '14px' }};break-inside:avoid;">
-                        <div style="font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#3b4655;font-weight:700;margin-bottom:6px;">
-                            {{ $d['label'] }}@if($d['section'])<span > — {{ $d['section'] }}</span>@endif
-                        </div>
-                        @if ($d['key']->isNotEmpty())
-                            <div style="display:flex;flex-wrap:wrap;gap:5px 14px;margin-bottom:8px;">
-                                @foreach ($d['key'] as $kc)
-                                    <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#3b4655;">
-                                        <span style="width:11px;height:11px;border-radius:50%;background:{{ $kc->colour }};border:1px solid #8a94a3;display:inline-block;"></span>
-                                        <strong style="font-weight:600;">{{ $kc->label }}</strong>@if($kc->description)<span style="color:#6b7280;"> — {{ $kc->description }}</span>@endif
-                                    </span>
-                                @endforeach
-                            </div>
-                        @endif
-                        <img src="{{ $d['url'] }}" alt="{{ $d['label'] }} damage diagram " style="display:block;max-width:80%;max-height:300px;width:auto;height:auto;margin:0 auto;">
-                    </div>
-                @endforeach
-            </div>
-        </div>
-        @endif
+{{-- Damage Points now print directly under the Inspection Summary (relocated above). --}}
 
         {{-- General Photos was relocated to the front of the report, immediately
              after Summary Notes by Area (near the top of the body table). --}}

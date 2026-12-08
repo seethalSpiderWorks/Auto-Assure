@@ -116,44 +116,20 @@
     }
     $gauge = '';
     if ($usesCalculated) {
-        $cx = 200; $cy = 170; $rBand = 150; $rMinO = 133; $rMinI = 126; $rMajI = 116; $rLabel = 102; $rNeedle = 112;
-        $ang = fn ($v) => deg2rad(225 - 2.7 * max(0, min(100, $v)));
-        $pt  = function ($v, $rr) use ($cx, $cy, $ang) { $a = $ang($v); return [round($cx + $rr * cos($a), 1), round($cy - $rr * sin($a), 1)]; };
-        [$ax, $ay] = $pt(0, $rBand); [$bx, $by] = $pt(100, $rBand);
-        $arc = "M {$ax} {$ay} A {$rBand} {$rBand} 0 1 1 {$bx} {$by}";
-        // The coloured part of the arc, drawn as its own path (dompdf has no dash offsets).
-        [$sx, $sy] = $pt($scoreF, $rBand);
-        $large = $scoreF * 2.7 > 180 ? 1 : 0;
-        $valArc = $scoreF > 0 ? "M {$ax} {$ay} A {$rBand} {$rBand} 0 {$large} 1 {$sx} {$sy}" : null;
-        $na = $ang($scoreF); $nperp = $na + M_PI / 2; $nw = 6.5;
-        [$ntx, $nty] = $pt($scoreF, $rNeedle);
-        $nblx = round($cx + $nw * cos($nperp), 1); $nbly = round($cy - $nw * sin($nperp), 1);
-        $nbrx = round($cx - $nw * cos($nperp), 1); $nbry = round($cy + $nw * sin($nperp), 1);
-
-        // Needle takes the score's band colour (it sits in the inner navy area, clear
-        // of the colour ring, so it stays visible).
-        $needleColor = $cColor;
-        $g = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">';
-        if (! empty($gaugeZones)) {
-            foreach ($gaugeZones as $z) {
-                [$zx1, $zy1] = $pt($z['from'], $rBand); [$zx2, $zy2] = $pt($z['to'], $rBand);
-                $g .= '<path d="M '.$zx1.' '.$zy1.' A '.$rBand.' '.$rBand.' 0 0 1 '.$zx2.' '.$zy2.'" fill="none" stroke="'.$z['color'].'" stroke-width="22" stroke-linecap="butt"/>';
-            }
-        } else {
-            $g .= '<path d="'.$arc.'" fill="none" stroke="#2b4760" stroke-width="22" stroke-linecap="round"/>';
-            if ($valArc) $g .= '<path d="'.$valArc.'" fill="none" stroke="'.$cColor.'" stroke-width="22" stroke-linecap="round"/>';
-        }
-        for ($v = 0; $v <= 100; $v += 2.5) {
-            [$x1, $y1] = $pt($v, $rMinO); [$x2, $y2] = $pt($v, $rMinI);
-            $g .= '<line x1="'.$x1.'" y1="'.$y1.'" x2="'.$x2.'" y2="'.$y2.'" stroke="#4d6479" stroke-width="1.4"/>';
-        }
-        for ($v = 0; $v <= 100; $v += 10) {
-            [$x1, $y1] = $pt($v, $rMinO); [$x2, $y2] = $pt($v, $rMajI); [$lx, $ly] = $pt($v, $rLabel);
-            $g .= '<line x1="'.$x1.'" y1="'.$y1.'" x2="'.$x2.'" y2="'.$y2.'" stroke="#8193a4" stroke-width="2.2"/>';
-            $g .= '<text x="'.$lx.'" y="'.($ly + 4).'" font-size="12" font-family="Helvetica" fill="#c2cede" text-anchor="middle">'.$v.'</text>';
-        }
-        $g .= '<polygon points="'.$ntx.','.$nty.' '.$nblx.','.$nbly.' '.$nbrx.','.$nbry.'" fill="'.$needleColor.'"/>';
-        $g .= '<circle cx="'.$cx.'" cy="'.$cy.'" r="10" fill="#ffffff" stroke="'.$needleColor.'" stroke-width="3"/>';
+        // Modern ring gauge: a near-full circle (60° gap at the bottom) with the
+        // progress arc in the score's band colour over a dark track, the score and
+        // condition centred inside. Replaces the old speedometer/needle/zones.
+        $cx = 200; $cy = 200; $rr = 150;
+        $ra = fn ($v) => deg2rad(240 - 3.0 * max(0, min(100, $v)));
+        $pt = function ($v) use ($cx, $cy, $rr, $ra) { $a = $ra($v); return [round($cx + $rr * cos($a), 1), round($cy - $rr * sin($a), 1)]; };
+        [$ax, $ay] = $pt(0); [$bx, $by] = $pt(100); [$sx, $sy] = $pt($scoreF);
+        $lp = $scoreF * 3.0 > 180 ? 1 : 0;
+        $scoreLbl = rtrim(rtrim(number_format($scoreF, 1), '0'), '.');
+        // Paths only — the score and condition are overlaid as HTML (reliable text /
+        // Arabic, unlike SVG <text> in dompdf's renderer).
+        $g  = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">';
+        $g .= '<path d="M '.$ax.' '.$ay.' A '.$rr.' '.$rr.' 0 1 1 '.$bx.' '.$by.'" fill="none" stroke="#1e3d4d" stroke-width="28" stroke-linecap="round"/>';
+        if ($scoreF > 0) $g .= '<path d="M '.$ax.' '.$ay.' A '.$rr.' '.$rr.' 0 '.$lp.' 1 '.$sx.' '.$sy.'" fill="none" stroke="'.$cColor.'" stroke-width="28" stroke-linecap="round"/>';
         $g .= '</svg>';
         $gauge = $svgImg($g);
     }
@@ -366,6 +342,8 @@
     $comment = filled($inspection->summary) ? $pick($inspection->summary, $inspection->summary_ar) : null;
     $commentRoom = $usesCalculated ? 700 : 1400;
     $commentOnCover = $comment !== null && mb_strlen($comment) + 90 * substr_count($comment, "\n") <= $commentRoom;
+    // Document icon for the Inspector Comment header (matches the screen report).
+    $commentIcon = $svgImg('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>');
 
     $logo = public_path('img/pdf_design/auto-logo.png');
     $seal = public_path('img/pdf_design/company-seal.png');
@@ -432,10 +410,10 @@
     /* Box (green + rounded border) on a div: dompdf cannot round a table's border. */
     .rc-photo-meta {  background: #0c7a50; border: 1px solid #3d9573; border-radius: 12px; }
     .rc-photo-meta table { width: 100%; table-layout: fixed; }
-    .rc-photo-meta td { padding: 9px 16px; vertical-align: top; }
+    .rc-photo-meta td { padding: 7px 16px; vertical-align: top; }
     .rc-photo-meta td + td { border-{{ $start }}: 1px solid #449a79; }
     .rc-photo-meta .k { font-family: {!! $fSemi !!}; font-size: 8.5px; letter-spacing: .6px; color: #cdeedb; text-transform: uppercase; }
-    .rc-photo-meta .v { font-family: {!! $fBody !!}; font-weight: bold; font-size: 12px; color: #fff; margin-top: 3px; }
+    .rc-photo-meta .v { font-family: {!! $fBody !!}; font-weight: bold; font-size: 12px; line-height:14px; color: #fff; margin-top: 1px; }
     .car { position: relative;border-radius: 14px;overflow: hidden;max-width: 200px;margin: 0 auto;}
     .car img.photo { display: block; border-radius: 14px; object-fit: contain; object-position: center; }
     .inspected { position: absolute; top: 12px; {{ $end }}: 12px; background: #2fa84f; color: #fff; font-family: {!! $fSemi !!};
@@ -447,6 +425,19 @@
     .gauge-legend { text-align: center; margin-top: 14px; font-family: {!! $fSemi !!}; font-size: 8px; color: #c2cede; }
     .gauge-legend span { margin: 0 5px; }
     .gauge-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-{{ $end }}: 4px; }
+    /* ring gauge centre text (overlaid over the ring image) */
+    .ring-score { font-weight: bold; font-size: 30px; color: #fff; }
+    .ring-score span { font-size: 15px; color: #8ea3b5; }
+    .ring-cond { font-weight: bold; font-size: 14px; margin-top: 3px; }
+
+    /* ---- Vehicle Summary: tile grid (label on top, bold value below) ---- */
+    .vs-card { background: #fff; border: 1px solid #e7eaef; border-radius: 12px; padding: 12px 14px; }
+    .vs-head { font-weight: bold; font-size: 15px; color: #0c7a50; margin-bottom: 8px; }
+    .vs-grid { border-collapse: separate; border-spacing: 7px; width: 100%; }
+    .vs-grid td { vertical-align: top; }
+    .vs-tile { background: #f3f4f6; border-radius: 8px; padding: 7px 11px; }
+    .vs-tile .k { font-size: 8.5px; color: #8b93a1; margin-bottom: 3px; }
+    .vs-tile .v { font-weight: bold; font-size: 11.5px; color: #1c2431; }
 
     .rc-card { background: #fff; border-radius: 12px; }
     .rc-card__head { background: #0c7a50; color: #fff; padding: 10px 18px; border-radius: 12px 12px 0 0;
@@ -468,14 +459,19 @@
     .rc-verdict .lbl { font-family: {!! $fSemi !!}; font-size: 12px; color: #5b6472; }
     .rc-verdict .num { font-family: {!! $fHead !!}; font-weight: bold; font-size: 20px; color: #0f2d43; }
     .rc-verdict .rec { font-family: {!! $fHead !!}; font-weight: bold; font-size: 17px; color: #0f2d43; margin-top: 4px; }
-    /* dompdf spaces Poppins lines from its tall font box: a unitless 1.0 here
-       matches the browser's ~1.5, and px values are not honoured. */
-    .rc-comment__body { padding: 12px 20px; font-size: 11.5px; line-height: 1.05; color: #2b3340; }
+    /* Inspector Comment — same design as the screen report: white card with a
+       green border, a green header bar (icon + title) and the comment body.
+       dompdf spaces lines from its tall font box, so a small unitless line-height
+       here reads like the browser's ~1.6. */
+    .rc-comment { background: #fff; border: 2px solid #12a150; border-radius: 12px; }
+    .rc-comment__head { background: #0c7a50; color: #fff; padding: 7px 16px; border-radius: 10px 10px 0 0; }
+    .rc-comment__head .t { font-weight: bold; font-size: 15px; }
+    .rc-comment__body { padding: 12px 16px; font-size: 12px; line-height: 1.2; color: #2b3340; }
 
     /* ---- content pages ---- */
     .content { padding: 0 24px 10px; }
     .sec-bar { background: #0c7a50; color: #fff; border-radius: 10px; border-{{ $start }}: 5px solid #12a150;
-        padding: 10px 12px; margin: 14px 0 14px; font-family: {!! $fHeadSemi !!}; font-size: 16px; page-break-after: avoid; page-break-inside: avoid; }
+        padding: 7px 12px; margin: 14px 0 14px; font-family: {!! $fHeadSemi !!}; font-size: 16px; page-break-after: avoid; page-break-inside: avoid; }
     .sec-bar .rate { float: {{ $end }}; font-size: 12px; color: #cfd4dc; }
     .make-h { font-family: {!! $fHead !!}; font-weight: bold; font-size: 20px; color: #1c2431; margin: 18px 2px 2px; page-break-after: avoid; }
     .make-h .u { width: 64px; height: 4px; background: #12a150; border-radius: 3px; margin-top: 6px; }
@@ -576,22 +572,13 @@
                 {{-- Three columns: gauge | vehicle details + verdict | vehicle image.
                      Columns 1 and 3 keep the original design (gauge + legend, and the
                      full-size vehicle image); only the middle column is new. --}}
-                <td style="width:35%;vertical-align:middle;padding-{{ $end }}:12px;">
-                    <img src="{{ $gauge }}" alt="" style="width:100%;">
-                    <div class="gauge-score">{{ $fmtRating($scoreF) }}<span> / 100</span></div>
-                    <div class="gauge-pill"><span style="color:{{ $condColor }};border-color:{{ $condColor }};">{{ $L($condition) }}</span></div>
-                    <div class="gauge-legend">
-                        @if (! empty($gaugeLegend))
-                            @foreach ($gaugeLegend as $lg)
-                                <span><i style="background:{{ $lg['color'] }}"></i>{{ $lg['label'] }}</span>
-                            @endforeach
-                        @else
-                            <span><i style="background:#e0483d"></i>{{ $L('Poor') }}</span>
-                            <span><i style="background:#efb008"></i>{{ $L('Fair') }}</span>
-                            <span><i style="background:#f2903f"></i>{{ $L('Good') }}</span>
-                            <span><i style="background:#5ab84d"></i>{{ $L('Very Good') }}</span>
-                            <span><i style="background:#2fa84f"></i>{{ $L('Excellent') }}</span>
-                        @endif
+                <td style="width:35%;vertical-align:middle;text-align:center;padding-{{ $end }}:12px;">
+                    {{-- Ring gauge: paths from the SVG, score + condition overlaid in the
+                         centre (pulled up over the fixed-height ring image). --}}
+                    <img src="{{ $gauge }}" alt="" width="185" height="185" style="display:inline-block;">
+                    <div style="margin-top:-116px;">
+                        <div class="ring-score">{{ $scoreLbl }}<span> /100</span></div>
+                        <div class="ring-cond" style="color:{{ $cColor }};">{{ $isAr ? $L($condition) : strtoupper($L($condition)) }}</div>
                     </div>
                 </td>
                 <td style="vertical-align:middle;padding:0 0;  ">
@@ -644,8 +631,8 @@
 
     @if ($commentOnCover)
         <div style="padding:0 34px 16px;">
-            <div class="rc-card">
-                <div class="rc-card__head">{{ $L('Inspector Comment') }}</div>
+            <div class="rc-comment">
+                <div class="rc-comment__head"><img src="{{ $commentIcon }}" width="16" height="16" style="vertical-align:middle;"> <span class="t" style="vertical-align:middle;">{{ $L('Inspector Comment') }}</span></div>
                 <div class="rc-comment__body">{!! nl2br(e($comment)) !!}</div>
             </div>
         </div>
@@ -654,10 +641,13 @@
 
 <div class="content">
 
-{{-- Long Inspector Comment: too big for the cover, so it leads page 2. --}}
+{{-- Long Inspector Comment: too big for the cover, so it leads page 2. Same
+     card design as the screen report. --}}
 @if ($comment !== null && ! $commentOnCover)
-    <div class="sec-bar">{{ $L('Inspector Comment') }}</div>
-    <div class="card rc-comment__body" style="padding:14px 18px;">{!! nl2br(e($comment)) !!}</div>
+    <div class="rc-comment" style="margin-bottom:14px;">
+        <div class="rc-comment__head"><img src="{{ $commentIcon }}" width="16" height="16" style="vertical-align:middle;"> <span class="t" style="vertical-align:middle;">{{ $L('Inspector Comment') }}</span></div>
+        <div class="rc-comment__body">{!! nl2br(e($comment)) !!}</div>
+    </div>
 @endif
 
 {{-- ============================== INSPECTION SUMMARY ============================== --}}
@@ -680,6 +670,12 @@
             </tr>
         @endforeach
     </table>
+@endif
+
+{{-- ============================== DAMAGE POINTS ============================== --}}
+{{-- Sits directly under the Inspection Summary (client request). --}}
+@if (! empty($damageDiagrams))
+    @include('inspections._report_pdf_damage')
 @endif
 
 {{-- ============================== DIAGNOSTIC MEDIA ============================== --}}
@@ -743,12 +739,6 @@
 
 {{-- Damage Photos sit right under General Photos. --}}
 @include('inspections._report_pdf_damage_photos')
-
-{{-- Quick / Fleet: Damage Points follow the photos directly, so the short
-     report doesn't leave a gap before them at the end. --}}
-@if ($quickOrFleet && ! empty($damageDiagrams))
-    @include('inspections._report_pdf_damage')
-@endif
 
 {{-- ============================== EV & TECHNICAL (full report only) ============================== --}}
 @unless ($basicReport)
@@ -836,11 +826,7 @@
     @endif
 @endforeach
 
-{{-- ============================== DAMAGE DIAGRAMS ============================== --}}
-{{-- Quick / Fleet print these straight after the photos instead. --}}
-@if (! $quickOrFleet && ! empty($damageDiagrams))
-    @include('inspections._report_pdf_damage')
-@endif
+{{-- Damage Points now print directly under the Inspection Summary (see above). --}}
 
 {{-- ============================== SIGNATURES ============================== --}}
 {{-- Signatures and Terms & Conditions are one unbreakable block, so they always
