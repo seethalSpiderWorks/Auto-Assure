@@ -24,11 +24,11 @@
     $start = $isAr ? 'right' : 'left';
     $end   = $isAr ? 'left' : 'right';
 
-    // Poppins / Quicksand carry no Arabic glyphs — the Arabic edition uses DejaVu.
-    $fBody = $isAr ? "'DejaVu Sans'" : "'Poppins'";
-    $fSemi = $isAr ? "'DejaVu Sans'" : "'Poppins SemiBold'";
-    $fHead = $isAr ? "'DejaVu Sans'" : "'Quicksand'";
-    $fHeadSemi = $isAr ? "'DejaVu Sans'" : "'Quicksand SemiBold'";
+    // Roboto carries no Arabic glyphs — the Arabic edition uses DejaVu.
+    $fBody = $isAr ? "'DejaVu Sans'" : "'Roboto'";
+    $fSemi = $isAr ? "'DejaVu Sans'" : "'Roboto Medium'";
+    $fHead = $isAr ? "'DejaVu Sans'" : "'Roboto'";
+    $fHeadSemi = $isAr ? "'DejaVu Sans'" : "'Roboto Medium'";
     $font = fn ($f) => resource_path('fonts/'.$f);
 
     // A URL on this site -> the file under public/ (dompdf reads local files).
@@ -48,7 +48,7 @@
             'Plate No' => 'رقم اللوحة', 'Diagnostic Media' => 'تقارير الفحص بالكمبيوتر', 'General Photos' => 'صور عامة',
             'Vehicle Photos' => 'صور المركبة', 'Vehicle Summary' => 'بيانات المركبة', 'Make' => 'الشركة المصنعة',
             'Model' => 'الطراز', 'Year' => 'السنة', 'Vehicle Condition' => 'حالة المركبة', 'Fuel Type' => 'نوع الوقود',
-            'Odometer' => 'عداد المسافة', 'Exterior Colour' => 'اللون الخارجي', 'Customer Name' => 'اسم العميل',
+            'Odometer' => 'عداد المسافة', 'Exterior Colour' => 'اللون الخارجي', 'Customer Name' => 'اسم العميل', 'Region' => 'المنطقة',
             'Damage Points' => 'مواضع الأضرار', 'Damage Photos' => 'صور الأضرار', 'Paint Inspection Images' => 'صور فحص الطلاء', 'Signatures' => 'التواقيع',
             'Terms & Conditions' => 'الشروط والأحكام', 'Overall Rating' => 'التقييم العام', 'Recommendation' => 'التوصية',
             'Excellent' => 'ممتاز', 'Very Good' => 'جيد جداً', 'Good' => 'جيد', 'Fair' => 'مقبول', 'Poor' => 'ضعيف', 'Critical' => 'حرج',
@@ -92,6 +92,28 @@
     foreach ($bands as $b) { if ($scoreF >= $b[1] && $scoreF < $b[2]) { $band = $b[0]; $cColor = $b[3]; break; } }
     $condition = $condition ?: $band;
     $condColor = $condColors[$condition] ?? $cColor;
+    // Weighted templates score the verdict from section weights (Inspection::VERDICT_BANDS),
+    // whose bands are NOT an even 20-point split — e.g. a 52 is "Poor" (40-64), not "Good".
+    // Colour the gauge from the actual band so the arc, needle and the condition pill all
+    // agree with the score instead of the local fallback bands above.
+    if ($weightedVerdict) {
+        $cColor = $weightedVerdict['band']['color'];
+        $condColor = $cColor;
+    }
+    // Weighted gauge: paint the arc as the real VERDICT_BANDS zones (each contiguous
+    // from its own min to the next band's min), low→high, so the needle at a 52 sits
+    // in the Poor zone and the legend matches. Empty for overall-rating templates,
+    // which keep the even-split arc + legend below.
+    $gaugeZones = [];
+    $gaugeLegend = [];
+    if ($weightedVerdict) {
+        $asc = array_reverse(Inspection::VERDICT_BANDS);
+        foreach ($asc as $idx => $b) {
+            $zEnd = isset($asc[$idx + 1]) ? (float) $asc[$idx + 1]['min'] : 100.0;
+            $gaugeZones[]  = ['color' => $b['color'], 'from' => (float) $b['min'], 'to' => $zEnd];
+            $gaugeLegend[] = ['color' => $b['color'], 'label' => $isAr ? $b['condition_ar'] : $b['condition']];
+        }
+    }
     $gauge = '';
     if ($usesCalculated) {
         $cx = 200; $cy = 170; $rBand = 150; $rMinO = 133; $rMinI = 126; $rMajI = 116; $rLabel = 102; $rNeedle = 112;
@@ -108,9 +130,19 @@
         $nblx = round($cx + $nw * cos($nperp), 1); $nbly = round($cy - $nw * sin($nperp), 1);
         $nbrx = round($cx - $nw * cos($nperp), 1); $nbry = round($cy + $nw * sin($nperp), 1);
 
+        // Needle takes the score's band colour (it sits in the inner navy area, clear
+        // of the colour ring, so it stays visible).
+        $needleColor = $cColor;
         $g = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">';
-        $g .= '<path d="'.$arc.'" fill="none" stroke="#2b4760" stroke-width="22" stroke-linecap="round"/>';
-        if ($valArc) $g .= '<path d="'.$valArc.'" fill="none" stroke="'.$cColor.'" stroke-width="22" stroke-linecap="round"/>';
+        if (! empty($gaugeZones)) {
+            foreach ($gaugeZones as $z) {
+                [$zx1, $zy1] = $pt($z['from'], $rBand); [$zx2, $zy2] = $pt($z['to'], $rBand);
+                $g .= '<path d="M '.$zx1.' '.$zy1.' A '.$rBand.' '.$rBand.' 0 0 1 '.$zx2.' '.$zy2.'" fill="none" stroke="'.$z['color'].'" stroke-width="22" stroke-linecap="butt"/>';
+            }
+        } else {
+            $g .= '<path d="'.$arc.'" fill="none" stroke="#2b4760" stroke-width="22" stroke-linecap="round"/>';
+            if ($valArc) $g .= '<path d="'.$valArc.'" fill="none" stroke="'.$cColor.'" stroke-width="22" stroke-linecap="round"/>';
+        }
         for ($v = 0; $v <= 100; $v += 2.5) {
             [$x1, $y1] = $pt($v, $rMinO); [$x2, $y2] = $pt($v, $rMinI);
             $g .= '<line x1="'.$x1.'" y1="'.$y1.'" x2="'.$x2.'" y2="'.$y2.'" stroke="#4d6479" stroke-width="1.4"/>';
@@ -120,8 +152,8 @@
             $g .= '<line x1="'.$x1.'" y1="'.$y1.'" x2="'.$x2.'" y2="'.$y2.'" stroke="#8193a4" stroke-width="2.2"/>';
             $g .= '<text x="'.$lx.'" y="'.($ly + 4).'" font-size="12" font-family="Helvetica" fill="#c2cede" text-anchor="middle">'.$v.'</text>';
         }
-        $g .= '<polygon points="'.$ntx.','.$nty.' '.$nblx.','.$nbly.' '.$nbrx.','.$nbry.'" fill="'.$cColor.'"/>';
-        $g .= '<circle cx="'.$cx.'" cy="'.$cy.'" r="10" fill="#ffffff" stroke="'.$cColor.'" stroke-width="3"/>';
+        $g .= '<polygon points="'.$ntx.','.$nty.' '.$nblx.','.$nbly.' '.$nbrx.','.$nbry.'" fill="'.$needleColor.'"/>';
+        $g .= '<circle cx="'.$cx.'" cy="'.$cy.'" r="10" fill="#ffffff" stroke="'.$needleColor.'" stroke-width="3"/>';
         $g .= '</svg>';
         $gauge = $svgImg($g);
     }
@@ -337,6 +369,9 @@
     $seal = public_path('img/pdf_design/company-seal.png');
     $coverBg = public_path('img/pdf_design/cover-bg.png');
     $footBg = public_path('img/pdf_design/footer-gradient.png');
+    // Blue gradient panel behind the hero (dompdf can't draw CSS gradients, so it's
+    // a pre-drawn PNG matching the cover gradient, stretched to the hero).
+    $heroBg = public_path('img/pdf_design/hero-gradient.png');
 @endphp
 <!doctype html>
 <html lang="{{ $isAr ? 'ar' : 'en' }}" @if($isAr) dir="rtl" @endif>
@@ -344,14 +379,11 @@
 <meta charset="utf-8">
 <title>{{ $docTag }} — {{ $reportNo }}</title>
 <style>
-    @font-face { font-family: 'Poppins'; font-weight: normal; src: url('{{ $font('Poppins-Regular.ttf') }}') format('truetype'); }
-    @font-face { font-family: 'Poppins'; font-weight: bold; src: url('{{ $font('Poppins-Bold.ttf') }}') format('truetype'); }
-    @font-face { font-family: 'Poppins SemiBold'; font-weight: normal; src: url('{{ $font('Poppins-SemiBold.ttf') }}') format('truetype'); }
-    @font-face { font-family: 'Poppins ExtraBold'; font-weight: normal; src: url('{{ $font('Poppins-ExtraBold.ttf') }}') format('truetype'); }
-    @font-face { font-family: 'Poppins Italic'; font-weight: normal; src: url('{{ $font('Poppins-SemiBoldItalic.ttf') }}') format('truetype'); }
-    @font-face { font-family: 'Quicksand'; font-weight: normal; src: url('{{ $font('Quicksand-Bold.ttf') }}') format('truetype'); }
-    @font-face { font-family: 'Quicksand'; font-weight: bold; src: url('{{ $font('Quicksand-Bold.ttf') }}') format('truetype'); }
-    @font-face { font-family: 'Quicksand SemiBold'; font-weight: normal; src: url('{{ $font('Quicksand-SemiBold.ttf') }}') format('truetype'); }
+    @font-face { font-family: 'Roboto'; font-weight: normal; src: url('{{ $font('Roboto-Regular.ttf') }}') format('truetype'); }
+    @font-face { font-family: 'Roboto'; font-weight: bold; src: url('{{ $font('Roboto-Bold.ttf') }}') format('truetype'); }
+    @font-face { font-family: 'Roboto Medium'; font-weight: normal; src: url('{{ $font('Roboto-Medium.ttf') }}') format('truetype'); }
+    @font-face { font-family: 'Roboto Black'; font-weight: normal; src: url('{{ $font('Roboto-Black.ttf') }}') format('truetype'); }
+    @font-face { font-family: 'Roboto Italic'; font-weight: normal; src: url('{{ $font('Roboto-Italic.ttf') }}') format('truetype'); }
 
     /* Page 1 is the full-bleed cover; the other pages keep a band for the running
        header at the top and the footer bar at the bottom. */
@@ -375,11 +407,11 @@
     .run-head .doc-tag { font-family: {!! $fHeadSemi !!}; font-size: 12px; color: #aab0bb; }
     .run-foot { position: fixed; z-index: 5; bottom: -60px; left: 0; right: 0; height: 60px; background: #0a1f33 url('{{ $footBg }}') repeat-y; }
     .run-foot table { margin-top: 10px; }
-    .run-foot td { font-family: {!! $isAr ? "'DejaVu Sans'" : "'Poppins Italic'" !!}; font-size: 9px; color: #fff; line-height: 1.1; letter-spacing: .6px; padding: 0 34px; }
+    .run-foot td { font-family: {!! $isAr ? "'DejaVu Sans'" : "'Roboto Italic'" !!}; font-size: 9px; color: #fff; line-height: 1.1; letter-spacing: .6px; padding: 0 34px; }
 
     /* ---- cover ---- */
     /* position + z-index lift the cover over the running header on page 1. */
-    .cover { position: relative; z-index: 10; margin-top: -78px; height: 1062px; background: #00263d url('{{ $coverBg }}') no-repeat; page-break-after: always; overflow: hidden; }
+    .cover { position: relative; z-index: 10; margin-top: -78px; height: 1062px; background: #fff; page-break-after: always; overflow: hidden; }
     /* Without the gauge (Quick / Fleet) the cover is short: it ends after the
        Inspector Comment and the report carries on below on the same page,
        instead of leaving the rest of a full navy page empty. */
@@ -388,9 +420,13 @@
     .rc-head img { height: 46px; }
     .rc-head h1 { margin: 0; font-family: {!! $fHead !!}; font-weight: bold; font-size: 26px; color: #0f2d43; text-align: {{ $end }}; }
     .rc-head h1 .g { color: #2fa84f; }
-    .rc-hero { padding: 10px 34px 18px; }
+    /* blue gradient panel behind the hero — a pre-drawn PNG (dompdf has no CSS
+       gradients), stretched to the hero, with a solid fallback colour beneath.
+       The wrap provides the side inset so the panel floats like the screen report. */
+    .rc-hero-wrap { padding: 10px 34px 16px; }
+    .rc-hero { padding: 14px 18px; background: #013a5c url('{{ $heroBg }}') no-repeat; background-size: 100% 100%; border-radius: 14px; }
     /* vehicle meta strip (Reference / Customer / Date / Plate) above the image */
-    .rc-photo-meta-wrap{padding: 16px 34px 14px;}
+    .rc-photo-meta-wrap{padding: 16px 20px 14px;}
     /* Box (green + rounded border) on a div: dompdf cannot round a table's border. */
     .rc-photo-meta {  background: #0c7a50; border: 1px solid #3d9573; border-radius: 12px; }
     .rc-photo-meta table { width: 100%; table-layout: fixed; }
@@ -398,15 +434,15 @@
     .rc-photo-meta td + td { border-{{ $start }}: 1px solid #449a79; }
     .rc-photo-meta .k { font-family: {!! $fSemi !!}; font-size: 8.5px; letter-spacing: .6px; color: #cdeedb; text-transform: uppercase; }
     .rc-photo-meta .v { font-family: {!! $fBody !!}; font-weight: bold; font-size: 12px; color: #fff; margin-top: 3px; }
-    .car { position: relative;border-radius: 14px;overflow: hidden;max-width: 350px;margin: 0 auto;}
-    .car img.photo { display: block; border-radius: 14px; }
+    .car { position: relative;border-radius: 14px;overflow: hidden;max-width: 200px;margin: 0 auto;}
+    .car img.photo { display: block; border-radius: 14px; width: 100%; height: auto; object-fit: cover; object-position: center; }
     .inspected { position: absolute; top: 12px; {{ $end }}: 12px; background: #2fa84f; color: #fff; font-family: {!! $fSemi !!};
         font-size: 10px; letter-spacing: .4px; padding: 4px 12px; border-radius: 12px; }
-    .gauge-score { font-family: 'Poppins ExtraBold', {!! $fBody !!}; font-size: 30px; color: #fff; text-align: center; margin-top: -40px; }
+    .gauge-score { font-family: 'Roboto Black', {!! $fBody !!}; font-size: 30px; color: #fff; text-align: center; margin-top: -40px; }
     .gauge-score span { font-size: 16px; color: #8ea3b5; }
     .gauge-pill { text-align: center; margin-top: 8px; }
     .gauge-pill span { font-family: {!! $fSemi !!}; font-size: 14px; padding: 4px 20px; border-radius: 14px; border: 1.5px solid; }
-    .gauge-legend { text-align: center; margin-top: 14px; font-family: {!! $fSemi !!}; font-size: 10px; color: #c2cede; }
+    .gauge-legend { text-align: center; margin-top: 14px; font-family: {!! $fSemi !!}; font-size: 8px; color: #c2cede; }
     .gauge-legend span { margin: 0 5px; }
     .gauge-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-{{ $end }}: 4px; }
 
@@ -463,10 +499,15 @@
     /* gallery */
     .gal { border-collapse: separate; border-spacing: 6px 6px; width: 100%; }
     .gal td { width: 33.33%; text-align: center; }
-    /* General Photos: four across */
+    /* General Photos: four across, with a wider gap between tiles */
+    .gal-4 { border-spacing: 12px 12px; }
     .gal-4 td { width: 25%; }
     .gal-4 img { height: 95px; }
-    .gal img { width: 100%; height: 120px; border-radius: 10px; border: 1px solid #e7eaef; }
+    /* General Photos: five across */
+    .gal-5 { border-spacing: 10px 10px; }
+    .gal-5 td { width: 20%; }
+    .gal-5 img { height: 78px; }
+    .gal img { width: 100%; height: 120px; border-radius: 10px; border: 1px solid #e7eaef; object-fit:cover; }
     .gal .cap { font-size: 10px; color: #8b93a1; margin-top: 4px; }
     .doc-btn { background: #fff; border: 1.5px solid #0c7a50; border-radius: 8px; padding: 8px 14px; color: #0c7a50; font-family: {!! $fBody !!}; font-weight: bold; font-size: 12px; }
 
@@ -485,7 +526,7 @@
     .sign .stamp { width: 200px; text-align: center; }
     .sign .seal { height: 92px; width: auto; }
     .terms p { margin: 0; font-size: 11px; line-height: 1.05; color: #3b4453; }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 5px; border: 1px solid #8a94a3; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 5px; border: 1px solid #8a94a3; position: relative; bottom: -2px; }
     .avoid { page-break-inside: avoid; }
 </style>
 </head>
@@ -526,23 +567,51 @@
     </tr></table></div>
     </div>
 
+    <div class="rc-hero-wrap">
     <div class="rc-hero">
         <table @unless ($usesCalculated) style="table-layout:fixed;" @endunless><tr>
             @if ($usesCalculated)
-                {{-- Gauge (Calculated Overall Verdict) + vehicle image --}}
-                <td style="width:40%;vertical-align:middle;padding-{{ $end }}:20px;">
+                {{-- Three columns: gauge | vehicle details + verdict | vehicle image.
+                     Columns 1 and 3 keep the original design (gauge + legend, and the
+                     full-size vehicle image); only the middle column is new. --}}
+                <td style="width:35%;vertical-align:middle;padding-{{ $end }}:12px;">
                     <img src="{{ $gauge }}" alt="" style="width:100%;">
                     <div class="gauge-score">{{ $fmtRating($scoreF) }}<span> / 100</span></div>
                     <div class="gauge-pill"><span style="color:{{ $condColor }};border-color:{{ $condColor }};">{{ $L($condition) }}</span></div>
                     <div class="gauge-legend">
-                        <span><i style="background:#e0483d"></i>{{ $L('Poor') }}</span>
-                        <span><i style="background:#efb008"></i>{{ $L('Fair') }}</span>
-                        <span><i style="background:#f2903f"></i>{{ $L('Good') }}</span>
-                        <span><i style="background:#5ab84d"></i>{{ $L('Very Good') }}</span>
-                        <span><i style="background:#2fa84f"></i>{{ $L('Excellent') }}</span>   
+                        @if (! empty($gaugeLegend))
+                            @foreach ($gaugeLegend as $lg)
+                                <span><i style="background:{{ $lg['color'] }}"></i>{{ $lg['label'] }}</span>
+                            @endforeach
+                        @else
+                            <span><i style="background:#e0483d"></i>{{ $L('Poor') }}</span>
+                            <span><i style="background:#efb008"></i>{{ $L('Fair') }}</span>
+                            <span><i style="background:#f2903f"></i>{{ $L('Good') }}</span>
+                            <span><i style="background:#5ab84d"></i>{{ $L('Very Good') }}</span>
+                            <span><i style="background:#2fa84f"></i>{{ $L('Excellent') }}</span>
+                        @endif
                     </div>
                 </td>
-                <td style="vertical-align:middle;">
+                <td style="vertical-align:middle;padding:0 0;  ">
+                    {{-- Typography / colours matched to the on-screen report's rc-hero__meta. --}}
+                    <div style="font-family:{!! $fHead !!};font-weight:700;font-size:20px;color:#ffff;line-height:16px;margin-bottom:10px;">
+                        {{ $val($inspection->car_make) }} {{ $val($inspection->car_model) }} {{ $val($inspection->car_year) }} {{ $val($inspection->region) }}
+                    </div>
+                   
+                    <div style="border-top:1px solid #2d4a5e;margin-top:10px;padding-top:10px;">
+                        <div style="color:#c2cede;font-size:12px;">{{ $L('Overall Rating') }}</div>
+                        <div style="margin:2px 0 10px;">
+                            @if ($overallRatingVal > 0)
+                                {!! $stars($overallRatingVal, '#51657a', 18) !!} <span style="font-family:{!! $fHead !!};font-weight:bold;font-size:18px;color:#fff;">{{ number_format($overallRatingVal, 1) }}/5</span>
+                            @else
+                                <span style="font-family:{!! $fHead !!};font-weight:bold;font-size:16px;color:#fff;">{{ $overallCond ?? $L($condition) }}</span>
+                            @endif
+                        </div>
+                        <div style="color:#c2cede;font-size:12px;">{{ $L('Recommendation') }}</div>
+                        <div style="font-family:{!! $fHead !!};font-weight:bold;font-size:16px;color:#fff;margin-top:2px;">{{ $recommend }}</div>
+                    </div>
+                </td>
+                <td style="vertical-align:middle; width:33%;  ">
                     @if ($coverImg)
                         {!! $coverCar !!}
                     @endif
@@ -551,43 +620,24 @@
                 {{-- No gauge: Vehicle Summary on the left, vehicle image on the right --}}
                 {{-- 50 / 50, as on the screen report; fixed so the card's content
                      can't claim the photo's half. --}}
-                <td style="width:50%;vertical-align:top;padding-{{ $end }}:20px;">
+                <td style="width:33%;vertical-align:top;padding-{{ $end }}:20px;">
                     @include('inspections._report_pdf_summary')
                 </td>
                 @if ($coverImg)
                     {{-- Same image box as the gauge layout (Comprehensive): at most
                          350 x 220, centred in its half. --}}
-                    <td style="width:50%;vertical-align:middle;">
+                    <td style="width:33%;vertical-align:middle;">
                         {!! $coverCar !!}
                     </td>
                 @endif
             @endif
         </tr></table>
     </div>
+    </div>
 
     @if ($usesCalculated)
+        {{-- Overall Rating + Recommendation now sit in the hero's middle column. --}}
         <div style="padding:0 34px 16px;">@include('inspections._report_pdf_summary')</div>
-
-        <div style="padding:0 34px 16px;">
-            <table class="rc-verdict" style="border-collapse:separate;border-spacing:0;">
-                <tr>
-                    <td style="width:50%;border-radius:12px 0 0 12px;border-{{ $end }}:1px solid #eef0f4;">
-                        <div class="lbl">{{ $L('Overall Rating') }}</div>
-                        <div style="margin-top:6px;">
-                            @if ($overallRatingVal > 0)
-                                {!! $stars($overallRatingVal, '#dfe3ea', 20) !!} <span class="num">{{ number_format($overallRatingVal, 1) }}/5</span>
-                            @else
-                                <span class="num">{{ $overallCond ?? $L($condition) }}</span>
-                            @endif
-                        </div>
-                    </td>
-                    <td style="width:50%;border-radius:0 12px 12px 0;">
-                        <div class="lbl">{{ $L('Recommendation') }}</div>
-                        <div class="rec">{{ $recommend }}</div>
-                    </td>
-                </tr>
-            </table>
-        </div>
     @endif
 
     @if ($commentOnCover)
@@ -675,14 +725,14 @@
 {{-- ============================== PHOTOS ============================== --}}
 @if (! empty($photos))
     <div class="sec-bar">{{ $L($basicReport ? 'Vehicle Photos' : 'General Photos') }}</div>
-    <div class="card">
-        <table class="gal gal-4">
-            @foreach (array_chunk($photos, 4) as $four)
+    <div>
+        <table class="gal gal-5">
+            @foreach (array_chunk($photos, 5) as $five)
                 <tr class="avoid">
-                    @foreach ($four as $p)
+                    @foreach ($five as $p)
                         <td><img src="{{ $p['file'] }}" alt=""><div class="cap">{{ $p['caption'] }}</div></td>
                     @endforeach
-                    @for ($i = count($four); $i < 4; $i++)<td></td>@endfor
+                    @for ($i = count($five); $i < 5; $i++)<td></td>@endfor
                 </tr>
             @endforeach
         </table>

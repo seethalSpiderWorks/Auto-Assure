@@ -6,9 +6,9 @@
     @if ($d['key']->isNotEmpty())
         <div style="margin-bottom:6px;font-size:10px;color:#3b4655;">
             @foreach ($d['key'] as $kc)
-                <span style="margin-{{ $end }}:12px;"><span class="dot" style="background:{{ $kc->colour }};"></span> <strong>{{ $kc->label }}</strong>@if($kc->description)<span style="color:#6b7280;"> — {{ $kc->description }}</span>@endif</span>
+                <span style="margin-{{ $end }}:12px; padding-right:5px;"><span class="dot" style="background:{{ $kc->colour }};"></span> <strong>{{ $kc->label }}</strong>@if($kc->description)<span style="color:#6b7280;"> — {{ $kc->description }}</span>@endif</span>
             @endforeach
         </div>
     @endif
-    <div style="text-align:center;"><img src="{{ $d['file'] }}" alt="" style="max-width:80%;max-height:150px;"></div>
+    <div style="text-align:center;"><img src="{{ $d['file'] }}" alt="" style="max-width:80%;max-height:300px;"></div>
 </div>

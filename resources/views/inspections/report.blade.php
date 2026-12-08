@@ -225,6 +225,7 @@
             'Vehicle Condition' => 'حالة المركبة',
             'Fuel Type' => 'نوع الوقود',
             'Odometer' => 'عداد المسافة',
+            'Region' => 'المنطقة',
             'Exterior Colour' => 'اللون الخارجي',
             'Customer Name' => 'اسم العميل',
             'Damage Points' => 'مواضع الأضرار',
@@ -434,6 +435,8 @@
         .gal figure{ margin:0; width:calc(33.333% - 8px); }
         /* General Photos gallery: 4 across on desktop (see media queries for mobile) */
         .gal--4 figure{ width:calc(25% - 9px); }
+        /* General Photos gallery: 5 across on desktop */
+        .gal--5 figure{ width:calc(20% - 10px); }
         .gal a{ display:block; cursor:zoom-in; }
         .gal img{ width:100%; height:120px; object-fit:cover; border-radius:10px; border:1px solid var(--line); display:block; }
         .gal figcaption{ text-align:center; font-size:10.5px; color:var(--muted); margin-top:5px; }
@@ -458,7 +461,7 @@
 
         /* ---- cover ---- */
         .cover{ position:relative; border-radius:8px; overflow:hidden; min-height:1080px;
-            background:linear-gradient(160deg,var(--navy-2) 0%,var(--bar) 58%,#001a2b 100%); display:flex; flex-direction:column; }
+            background:#fff; display:flex; flex-direction:column; }
         .cover .top{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:50px 30px; }
         .cover .logo-chip{ display:inline-flex; align-items:center; justify-content:center; background:#fff;
             padding:16px; border-radius:20px; margin-bottom:26px; box-shadow:0 14px 40px rgba(0,0,0,.28); }
@@ -579,6 +582,7 @@
             /* galleries: two across instead of three */
             .gal figure{ width:calc(50% - 6px); }
             .gal--4 figure{ width:calc(50% - 6px); }
+            .gal--5 figure{ width:calc(50% - 6px); }
             .gal img{ height:140px; }
 
             /* diagnostic doc buttons stack one per row */
@@ -603,6 +607,7 @@
             .gal figure{ width:100%; }
             /* General Photos stays 2-up on phones (client request) */
             .gal--4 figure{ width:calc(50% - 6px); }
+            .gal--5 figure{ width:calc(50% - 6px); }
             .cover .vcard__tiles,
             .cover .vcard--noimg .vcard__tiles{ grid-template-columns:1fr; }
             .sign .stamp{ flex:1 1 100%; }
@@ -641,11 +646,25 @@
         [dir="rtl"] .rc-photo-meta .cell + .cell{ border-left:0; border-right:1px solid rgba(255,255,255,.22); }
 
         /* ---- hero band (navy — sits directly on the cover canvas) ---- */
-        .rc-hero{ display:flex; align-items:center; gap:24px; padding:24px 34px 22px; }
+        .rc-hero-wrap{padding:24px 34px 22px;}
+        .rc-hero{ display:flex; align-items:center; gap:24px; padding:20px;
+            background:linear-gradient(160deg,var(--navy-2) 0%,var(--bar) 58%,#001a2b 100%); border-radius:14px; }
         .rc-hero__gauge{ flex:0 0 34%; max-width:34%; text-align:center; }
         .rc-hero__gauge .cover-gauge{ max-width:260px; }
+        /* middle column: vehicle name/year/region + rating + recommendation (on navy) */
+        .rc-hero__meta{ flex:1 1 0; min-width:0; color:#fff; }
+        .rc-hero__meta .vm-name{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:20px; line-height:1.15; margin-bottom:10px; }
+        .rc-hero__meta .vm-kv{ display:flex; justify-content:space-between; gap:12px; font-size:13px; padding:3px 0; }
+        .rc-hero__meta .vm-kv .k{ color:#c2cede; }
+        .rc-hero__meta .vm-kv .v{ font-weight:700; text-align:right; }
+        .rc-hero__meta .vm-sep{ border-top:1px solid rgba(255,255,255,.18); margin-top:10px; padding-top:10px; }
+        .rc-hero__meta .vm-lbl{ color:#c2cede; font-size:12px; }
+        .rc-hero__meta .vm-rating{ margin:4px 0 10px; }
+        .rc-hero__meta .vm-num{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:18px; margin-left:6px; }
+        .rc-hero__meta .vm-rec{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:16px; margin-top:2px; }
+        @media screen and (max-width:768px){ .rc-hero__meta{ flex:1 1 auto; width:100%; } }
         .rc-hero__car{ flex:1 1 auto; position:relative; border-radius:14px; overflow:hidden;
-            background:#0c2136; min-height:180px; max-width:350px; margin:0 auto; }
+            background:#0c2136; min-height:180px; max-width:280px; margin:0 auto; }
         .rc-hero__car > img{ width:100%; height:100%; max-height:220px; object-fit:contain; display:block; }
         /* Gauge off (template without the Calculated Overall Verdict): the image is
            the whole band, so it gets a fixed banner height instead of the 40/60 split. */
@@ -669,7 +688,7 @@
         .rc-gauge-pill{ display:inline-block; margin-top:10px; padding:5px 22px; border-radius:999px;
             font-size:14px; font-weight:700; letter-spacing:.3px; border:1.5px solid; }
         .rc-gauge-legend{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:14px;
-            font-size:9px; font-weight:600; color:#c2cede; }
+            font-size:8px; font-weight:600; color:#c2cede; }
         .rc-gauge-legend i{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle; }
 
         /* ---- info cards (Vehicle Summary + <Make> Details) ---- */
@@ -738,6 +757,7 @@
             .rc-head{ flex-direction:column; align-items:flex-start; gap:12px; }
             .rc-head__title{ text-align:left; }
             .rc-head__title h1{ font-size:22px; }
+            .rc-hero-wrap{ padding:16px; }
             .rc-hero{ flex-direction:column; }
             .rc-hero__gauge{ flex:1 1 auto; max-width:100%; width:100%; }
             .rc-hero__car{ flex:1 1 auto; width:100%; }
@@ -897,6 +917,11 @@
                 // Printed condition is the technician's verdict; the band is a fallback.
                 $condColor  = $ratingColors[$overallRatingBadge] ?? $cColor;
                 $condition  = $condition ?: $cond;
+                // Weighted templates score from section weights (Inspection::VERDICT_BANDS),
+                // whose bands aren't an even split — a 52 is "Poor" (40-64), not "Good". Use
+                // the actual band colour so the gauge arc/needle and the condition pill agree
+                // with the score.
+                if ($useWeighted) { $cColor = $weightedVerdict['band']['color']; $condColor = $cColor; }
 
                 // Gauge geometry (225°..-45° sweep).
                 $cx = 200; $cy = 170;
@@ -912,6 +937,26 @@
                 [$ntx, $nty] = $pt($scoreF, $rNeedle);
                 $nblx = round($cx + $nw * cos($nperp), 1); $nbly = round($cy - $nw * sin($nperp), 1);
                 $nbrx = round($cx - $nw * cos($nperp), 1); $nbry = round($cy + $nw * sin($nperp), 1);
+
+                // Weighted gauge: arc painted as the real VERDICT_BANDS zones (each
+                // contiguous from its own min to the next band's min), low→high, so the
+                // needle sits in its band and the legend matches. Empty for overall-rating
+                // templates, which keep the even-split arc + legend.
+                $gaugeZones = [];
+                $gaugeLegend = [];
+                if ($useWeighted) {
+                    $ascBands = array_reverse(Inspection::VERDICT_BANDS);
+                    foreach ($ascBands as $bi => $b) {
+                        $zEnd = isset($ascBands[$bi + 1]) ? (float) $ascBands[$bi + 1]['min'] : 100.0;
+                        [$zx1, $zy1] = $pt((float) $b['min'], $rBand);
+                        [$zx2, $zy2] = $pt($zEnd, $rBand);
+                        $gaugeZones[]  = ['color' => $b['color'], 'd' => "M {$zx1} {$zy1} A {$rBand} {$rBand} 0 0 1 {$zx2} {$zy2}"];
+                        $gaugeLegend[] = ['color' => $b['color'], 'label' => $isAr ? $b['condition_ar'] : $b['condition']];
+                    }
+                }
+                // Needle takes the score's band colour (it sits in the inner navy area,
+                // clear of the colour ring, so it stays visible).
+                $needleColor = $cColor;
 
                 // Hero vehicle image (falls back to a report photo, then the stock art).
                 $coverVehImg = $inspection->vehicleImageUrl()
@@ -971,13 +1016,20 @@
                 </div>
                  </div>
                 <div class="rc-top{{ $usesCalculated ? '' : ' rc-top--split' }}">
+                @if ($usesCalculated)<div class="rc-hero-wrap">@endif
                 <div class="rc-hero{{ $usesCalculated ? '' : ' rc-hero--nogauge' }}">
                     @if ($usesCalculated)
                     <div class="rc-hero__gauge">
                         <svg class="cover-gauge" viewBox="0 0 400 300" width="100%" role="img" aria-label="Overall rating {{ $scoreLbl }} of 100">
-                            <path d="{{ $arc }}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="22" stroke-linecap="round"/>
-                            <path pathLength="100" d="{{ $arc }}" fill="none" stroke="{{ $cColor }}" stroke-width="22"
-                                  stroke-linecap="round" stroke-dasharray="{{ $scoreF }} 100" stroke-dashoffset="0"/>
+                            @if (! empty($gaugeZones))
+                                @foreach ($gaugeZones as $z)
+                                    <path d="{{ $z['d'] }}" fill="none" stroke="{{ $z['color'] }}" stroke-width="22" stroke-linecap="butt"/>
+                                @endforeach
+                            @else
+                                <path d="{{ $arc }}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="22" stroke-linecap="round"/>
+                                <path pathLength="100" d="{{ $arc }}" fill="none" stroke="{{ $cColor }}" stroke-width="22"
+                                      stroke-linecap="round" stroke-dasharray="{{ $scoreF }} 100" stroke-dashoffset="0"/>
+                            @endif
                             @for ($v = 0; $v <= 100; $v += 2.5)
                                 @php [$mox,$moy] = $pt($v,$rMinO); [$mix,$miy] = $pt($v,$rMinI); @endphp
                                 <line x1="{{ $mox }}" y1="{{ $moy }}" x2="{{ $mix }}" y2="{{ $miy }}" stroke="rgba(255,255,255,.28)" stroke-width="1.4"/>
@@ -987,19 +1039,49 @@
                                 <line x1="{{ $Mox }}" y1="{{ $Moy }}" x2="{{ $Mix }}" y2="{{ $Miy }}" stroke="rgba(255,255,255,.5)" stroke-width="2.2"/>
                                 <text x="{{ $lx2 }}" y="{{ $ly2 }}" font-size="12" font-weight="600" fill="#c2cede" text-anchor="middle" dominant-baseline="central" font-family="Poppins,sans-serif">{{ $v }}</text>
                             @endfor
-                            <polygon points="{{ $ntx }},{{ $nty }} {{ $nblx }},{{ $nbly }} {{ $nbrx }},{{ $nbry }}" fill="{{ $cColor }}"/>
-                            <circle cx="{{ $cx }}" cy="{{ $cy }}" r="10" fill="#fff" stroke="{{ $cColor }}" stroke-width="3"/>
+                            <polygon points="{{ $ntx }},{{ $nty }} {{ $nblx }},{{ $nbly }} {{ $nbrx }},{{ $nbry }}" fill="{{ $needleColor }}"/>
+                            <circle cx="{{ $cx }}" cy="{{ $cy }}" r="10" fill="#fff" stroke="{{ $needleColor }}" stroke-width="3"/>
                         </svg>
                         <div style="margin-top:-34px;">
                             <div class="rc-gauge-score">{{ $scoreLbl }}<span> / 100</span></div>
                             <div class="rc-gauge-pill" style="color:{{ $condColor }}; border-color:{{ $condColor }}; background:{{ $condColor }}1f;">{{ $L($condition) }}</div>
                         </div>
                         <div class="rc-gauge-legend">
-                            <span><i style="background:#e0483d"></i>{{ $L('Poor') }}</span>
-                            <span><i style="background:#efb008"></i>{{ $L('Fair') }}</span>
-                            <span><i style="background:#f2903f"></i>{{ $L('Good') }}</span>
-                            <span><i style="background:#5ab84d"></i>{{ $L('Very Good') }}</span>
-                            <span><i style="background:#2fa84f"></i>{{ $L('Excellent') }}</span>
+                            @if (! empty($gaugeLegend))
+                                @foreach ($gaugeLegend as $lg)
+                                    <span><i style="background:{{ $lg['color'] }}"></i>{{ $lg['label'] }}</span>
+                                @endforeach
+                            @else
+                                <span><i style="background:#e0483d"></i>{{ $L('Poor') }}</span>
+                                <span><i style="background:#efb008"></i>{{ $L('Fair') }}</span>
+                                <span><i style="background:#f2903f"></i>{{ $L('Good') }}</span>
+                                <span><i style="background:#5ab84d"></i>{{ $L('Very Good') }}</span>
+                                <span><i style="background:#2fa84f"></i>{{ $L('Excellent') }}</span>
+                            @endif
+                        </div>
+                    </div>
+                    {{-- middle column: vehicle name/year/region + rating + recommendation --}}
+                    <div class="rc-hero__meta">
+                        <div class="vm-name">
+                            <bdi>{{ $val($inspection->car_make) }} {{ $val($inspection->car_model) }}</bdi> 
+                            <bdi>{{ $val($inspection->car_year) }}</bdi> 
+                            <bdi>{{ $val($inspection->region) }}</bdi>
+
+                        </div>
+                     
+                      
+                        <div class="vm-sep">
+                            <div class="vm-lbl">{{ $L('Overall Rating') }}</div>
+                            <div class="vm-rating">
+                                @if ($overallRatingVal > 0)
+                                    <span style="white-space:nowrap;">@for($i = 1; $i <= 5; $i++)@php $fill = max(0, min(1, $overallRatingVal - ($i - 1))); $pct = round($fill * 100, 1); @endphp<span class="star" style="font-size:20px;line-height:1;{{ $fill >= 1 ? 'color:#f1b44c;' : ($fill <= 0 ? 'color:rgba(255,255,255,.25);' : 'background:linear-gradient(90deg,#f1b44c '.$pct.'%,rgba(255,255,255,.25) '.$pct.'%);-webkit-background-clip:text;background-clip:text;color:transparent;') }}">★</span>@endfor</span>
+                                    <span class="vm-num">{{ number_format($overallRatingVal, 1) }}/5</span>
+                                @else
+                                    <span class="vm-num">{{ $overallCond ?? $L($condition) }}</span>
+                                @endif
+                            </div>
+                            <div class="vm-lbl">{{ $L('Recommendation') }}</div>
+                            <div class="vm-rec">{{ $recommend }}</div>
                         </div>
                     </div>
                     @endif
@@ -1011,6 +1093,7 @@
                         </span>
                     </div>
                 </div>
+                @if ($usesCalculated)</div>@endif
 
                 {{-- ---------- info cards ---------- --}}
                 <div class="rc-cards">
@@ -1036,28 +1119,7 @@
                 </div>
                 </div>
 
-                {{-- ---------- rating + recommendation ---------- --}}
-                {{-- Both values come from the Calculated Overall Verdict — hidden when
-                     the template's switch is off. --}}
-                @if ($usesCalculated)
-                <div class="rc-verdict">
-                    <div>
-                        <div class="lbl">{{ $L('Overall Rating') }}</div>
-                        <div class="stars">
-                            @if ($overallRatingVal > 0)
-                                <span style="white-space:nowrap;">@for($i = 1; $i <= 5; $i++)@php $fill = max(0, min(1, $overallRatingVal - ($i - 1))); $pct = round($fill * 100, 1); @endphp<span class="star" style="font-size:22px;line-height:1;{{ $fill >= 1 ? 'color:#f1b44c;' : ($fill <= 0 ? 'color:#dfe3ea;' : 'background:linear-gradient(90deg,#f1b44c '.$pct.'%,#dfe3ea '.$pct.'%);-webkit-background-clip:text;background-clip:text;color:transparent;') }}">★</span>@endfor</span>
-                                <span class="num">{{ number_format($overallRatingVal, 1) }}/5</span>
-                            @else
-                                <span class="num">{{ $overallCond ?? $L($condition) }}</span>
-                            @endif
-                        </div>
-                    </div>
-                    <div>
-                        <div class="lbl">{{ $L('Recommendation') }}</div>
-                        <div class="rec">{{ $recommend }}</div>
-                    </div>
-                </div>
-                @endif
+                {{-- Overall Rating + Recommendation now sit in the hero's middle column. --}}
 
                 {{-- ---------- inspector comment ---------- --}}
                 <div class="rc-comment">
@@ -1181,7 +1243,7 @@
         <div class="page">
             <div class="sec-bar"><span class="en">{{ $L('Diagnostic Media') }}</span></div>
             @if (! empty($diagnosticPhotos))
-            <div class="card photos">
+            <div class="  photos">
                 <div class="gal">
                     @foreach ($diagnosticPhotos as $p)
                         <figure>
@@ -1217,8 +1279,8 @@
         @if (! empty($reportPhotos))
         <div class="page">
             <div class="sec-bar"><span class="en">{{ $L($basicReport ? 'Vehicle Photos' : 'General Photos') }}</span></div>
-            <div class="card photos">
-                <div class="gal gal--4">
+            <div class="  photos">
+                <div class="gal gal--5">
                     @foreach ($reportPhotos as $p)
                         <figure>
                             <a href="{{ $p['media']->url }}" data-fancybox="general-photos" data-caption="{{ $p['caption'] }}">
@@ -1243,7 +1305,7 @@
         @if ($damagePhotos->isNotEmpty())
         <div class="page">
             <div class="sec-bar"><span class="en">{{ $L('Damage Photos') }}</span></div>
-            <div class="card photos">
+            <div class="  photos">
                 <div class="gal gal--4">
                     @foreach ($damagePhotos as $m)
                         <figure>

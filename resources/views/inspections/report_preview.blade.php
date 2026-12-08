@@ -331,7 +331,7 @@
 
         /* ---- cover ---- */
         .cover{ position:relative; border-radius:8px; overflow:hidden; min-height:1080px;
-            background:linear-gradient(160deg,var(--navy-2) 0%,var(--bar) 58%,#001a2b 100%); display:flex; flex-direction:column; }
+            background:#fff; display:flex; flex-direction:column; }
         .cover .top{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:50px 30px; }
         .cover .logo-chip{ display:inline-flex; align-items:center; justify-content:center; background:#fff;
             padding:16px 30px; border-radius:20px; margin-bottom:26px; box-shadow:0 14px 40px rgba(0,0,0,.28); }
@@ -778,7 +778,7 @@
         <div class="page">
             <div class="sec-bar"><span class="en">Diagnostic Media</span><span class="ar">تقارير الفحص بالكمبيوتر</span></div>
             @if (! empty($diagnosticPhotos))
-            <div class="card photos">
+            <div class="  photos">
                 <div class="gal">
                     @foreach ($diagnosticPhotos as $p)
                         <figure>
@@ -803,7 +803,7 @@
         @if (! empty($reportPhotos))
         <div class="page">
             <div class="sec-bar"><span class="en">General Photos</span><span class="ar">صور عامة</span></div>
-            <div class="card photos">
+            <div class="  photos">
                 <div class="gal">
                     @foreach ($reportPhotos as $p)
                         <figure>
@@ -826,7 +826,7 @@
         @if ($damagePhotos->isNotEmpty())
         <div class="page">
             <div class="sec-bar"><span class="en">Damage Photos</span><span class="ar">صور الأضرار</span></div>
-            <div class="card photos">
+            <div class="  photos">
                 <div class="gal">
                     @foreach ($damagePhotos as $m)
                         <figure>
