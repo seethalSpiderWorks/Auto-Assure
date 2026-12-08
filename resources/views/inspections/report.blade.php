@@ -702,7 +702,7 @@
         .vs-card{ flex:1 1 auto; background:#fff; border:1px solid #e7eaef; border-radius:14px; padding:16px 18px;
              }
         .vs-head{ font-weight:700; font-size:15px; color:var(--brand); margin-bottom:12px; }
-        .vs-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+        .vs-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
         .vs-tile{ background:#f3f4f6; border-radius:10px; padding:10px 14px; min-width:0; }
         .vs-tile .k{ font-size:11px; color:#8b93a1; margin-bottom:4px; }
         .vs-tile .v{ font-size:13px; font-weight:700; color:#1c2431; overflow-wrap:anywhere; }
@@ -829,7 +829,7 @@
             .vs-grid{ grid-template-columns:1fr; }
             .rc-card__cols{ flex-direction:column; gap:0; }
             .rc-card__cols > .rc-kv{ flex:1 1 auto; }
-        }
+        }  
 
         @page{ size:A4; margin:0; }
         @media print{
