@@ -491,7 +491,7 @@
        Each bar is a two-cell table (filled + empty) — dompdf has no flexbox and
        renders cell backgrounds reliably. */
     .cat-scores { width: 100%; table-layout: fixed; }
-    .cat-scores td { padding: 5px 0; vertical-align: middle; }
+    .cat-scores td { padding: 3px 0; vertical-align: middle; }
     .cat-name { width: 16%; font-family: {!! $fBody !!}; font-size: 11px; color: #1c2431; padding-{{ $end }}: 10px; }
     .cat-bar-cell { width: 22%; }
     .cat-val { width: 7%; text-align: {{ $end }}; padding-{{ $start }}: 8px; font-family: {!! $fHead !!}; font-weight: bold; font-size: 12px; color: #1c2431; }
@@ -665,12 +665,12 @@
 
     @if ($usesCalculated)
         {{-- Overall Rating + Recommendation now sit in the hero's middle column. --}}
-        <div style="padding:0 34px 16px;">@include('inspections._report_pdf_summary')</div>
+        <div style="padding:0 34px 10px;">@include('inspections._report_pdf_summary')</div>
     @endif
 
     {{-- ---------- Category Scores: one bar per rated category, directly below the Vehicle Summary ---------- --}}
     @if (! empty($categoryScores) && ($inspection->type->show_category_scores ?? true))
-        <div style="padding:0 34px 16px;">
+        <div style="padding:0 34px 10px;">
             <div class="rc-card">
                 <div class="rc-card__head">{{ $L('Category Scores') }}</div>
                 <div class="rc-card__body">
@@ -698,8 +698,8 @@
     @endif
 
     @if ($commentOnCover)
-        <div style="padding:0 34px 16px;">
-            <div class="rc-comment">
+        <div style="padding:0 34px 12px;">
+            <div class="rc-comment" style="page-break-inside:avoid;">
                 <div class="rc-comment__head"><img src="{{ $commentIcon }}" width="16" height="16" style="vertical-align:middle;"> <span class="t" style="vertical-align:middle;">{{ $L('Inspector Comment') }}</span></div>
                 <div class="rc-comment__body">{!! nl2br(e($comment)) !!}</div>
             </div>
