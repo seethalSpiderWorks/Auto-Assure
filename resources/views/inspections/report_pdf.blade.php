@@ -46,7 +46,7 @@
             'Inspection Report' => 'تقرير الفحص', 'Inspector Comment' => 'ملاحظات الفاحص',
             'Inspection Summary' => 'ملخص الفحص', 'Reference' => 'المرجع', 'Inspection Date' => 'تاريخ الفحص',
             'Plate No' => 'رقم اللوحة', 'Diagnostic Media' => 'تقارير الفحص بالكمبيوتر', 'General Photos' => 'صور عامة',
-            'Vehicle Photos' => 'صور المركبة', 'Vehicle Summary' => 'بيانات المركبة', 'Make' => 'الشركة المصنعة',
+            'Vehicle Photos' => 'صور المركبة', 'Vehicle Summary' => 'بيانات المركبة', 'Category Scores' => 'تقييم الفئات', 'Make' => 'الشركة المصنعة',
             'Model' => 'الطراز', 'Year' => 'السنة', 'Vehicle Condition' => 'حالة المركبة', 'Fuel Type' => 'نوع الوقود',
             'Odometer' => 'عداد المسافة', 'Exterior Colour' => 'اللون الخارجي', 'Customer Name' => 'اسم العميل', 'Region' => 'المنطقة',
             'Damage Points' => 'مواضع الأضرار', 'Damage Photos' => 'صور الأضرار', 'Paint Inspection Images' => 'صور فحص الطلاء', 'Signatures' => 'التواقيع',
@@ -359,6 +359,24 @@
     };
     $fmtRating = fn ($r) => rtrim(rtrim(number_format($r, 1), '0'), '.');
 
+    // ---- Category Scores: one bar per rated section (same ratings shown beside
+    // each section heading in the checklist). Weighted, technician-rated sections only. ----
+    $categoryScores = [];
+    foreach ($inspection->type->sections as $cSection) {
+        if (in_array($cSection->section_name, $skip, true)) continue;
+        if ($cSection->weight === null) continue;
+        $cMeta = ($sectionSummaries ?? collect())->get($cSection->id);
+        $cRating = (float) (optional($cMeta)->rating ?: 0);
+        if ($cRating <= 0) continue;
+        $categoryScores[] = [
+            'name'  => $splitNum($pick($cSection->section_name, $cSection->section_name_ar)),
+            'pct'   => round($cRating / 5 * 100, 1),
+            'label' => $fmtRating($cRating),
+            // Full score green, partial amber, low red (matches the design).
+            'color' => $cRating >= 4.95 ? '#1e9e57' : ($cRating >= 2.5 ? '#e59500' : '#e0483d'),
+        ];
+    }
+
     // Inspector Comment sits on the cover, but the cover is one fixed page: a
     // comment too long for the room left under the cards moves to the top of
     // page 2 instead of spilling the navy cover onto it. Room is smaller under
@@ -463,6 +481,17 @@
     .rc-kv td.alt { background: #e6f6ea; border-bottom-color: #c9e6d2; }
     .rc-kv td.k.alt { padding-{{ $start }}: 8px; }
     .rc-kv td.v.alt { padding-{{ $end }}: 8px; }
+    /* Category Scores: two columns of (section name, a filled bar, the score).
+       Each bar is a two-cell table (filled + empty) — dompdf has no flexbox and
+       renders cell backgrounds reliably. */
+    .cat-scores { width: 100%; table-layout: fixed; }
+    .cat-scores td { padding: 5px 0; vertical-align: middle; }
+    .cat-name { width: 16%; font-family: {!! $fBody !!}; font-size: 11px; color: #1c2431; padding-{{ $end }}: 10px; }
+    .cat-bar-cell { width: 22%; }
+    .cat-val { width: 7%; text-align: {{ $end }}; padding-{{ $start }}: 8px; font-family: {!! $fHead !!}; font-weight: bold; font-size: 12px; color: #1c2431; }
+    .cat-gap { width: 10%; }
+    .cat-bar { width: 100%; height: 12px; background: #eef0f2; border-radius: 7px; border-collapse: collapse; table-layout: fixed; }
+    .cat-bar td { height: 12px; line-height: 12px; font-size: 1px; padding: 0; border-radius: 7px; }
     .rc-verdict td { background: #fff; padding: 14px 22px; }
     .rc-verdict .lbl { font-family: {!! $fSemi !!}; font-size: 12px; color: #5b6472; }
     .rc-verdict .num { font-family: {!! $fHead !!}; font-weight: bold; font-size: 20px; color: #0f2d43; }
@@ -631,6 +660,35 @@
     @if ($usesCalculated)
         {{-- Overall Rating + Recommendation now sit in the hero's middle column. --}}
         <div style="padding:0 34px 16px;">@include('inspections._report_pdf_summary')</div>
+    @endif
+
+    {{-- ---------- Category Scores: one bar per rated category, directly below the Vehicle Summary ---------- --}}
+    @if (! empty($categoryScores))
+        <div style="padding:0 34px 16px;">
+            <div class="rc-card">
+                <div class="rc-card__head">{{ $L('Category Scores') }}</div>
+                <div class="rc-card__body">
+                    <table class="cat-scores">
+                        @foreach (array_chunk($categoryScores, 2) as $pair)
+                            <tr>
+                                @foreach ($pair as $cs)
+                                    @if (! $loop->first)<td class="cat-gap"></td>@endif
+                                    <td class="cat-name">{{ $cs['name'] }}</td>
+                                    <td class="cat-bar-cell">
+                                        <table class="cat-bar"><tr>
+                                            <td style="width:{{ $cs['pct'] }}%; background:{{ $cs['color'] }};">&nbsp;</td>
+                                            <td style="width:{{ max(0, 100 - $cs['pct']) }}%;">&nbsp;</td>
+                                        </tr></table>
+                                    </td>
+                                    <td class="cat-val">{{ $cs['label'] }}</td>
+                                @endforeach
+                                @if (count($pair) === 1)<td class="cat-gap"></td><td class="cat-name"></td><td class="cat-bar-cell"></td><td class="cat-val"></td>@endif
+                            </tr>
+                        @endforeach
+                    </table>
+                </div>
+            </div>
+        </div>
     @endif
 
     @if ($commentOnCover)

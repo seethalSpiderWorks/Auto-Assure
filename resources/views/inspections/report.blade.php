@@ -219,6 +219,7 @@
             'General Photos' => 'صور عامة',
             'Vehicle Photos' => 'صور المركبة',
             'Vehicle Summary' => 'بيانات المركبة',
+            'Category Scores' => 'تقييم الفئات',
             'Make' => 'الشركة المصنعة',
             'Model' => 'الطراز',
             'Year' => 'السنة',
@@ -725,6 +726,15 @@
         .rc-kv .k{ color:#5b6472; font-weight:500; }
         .rc-kv .v{ text-align:right; font-weight:700; color:#0f2d43; padding-left:8px; overflow-wrap:anywhere; }
 
+        /* ---- Category Scores: two columns of (section name, progress bar, score) ---- */
+        .cat-scores{ display:grid; grid-template-columns:1fr 1fr; gap:12px 32px; }
+        .cat-row{ display:grid; grid-template-columns:minmax(0,1fr) 1.2fr 34px; align-items:center; gap:12px; }
+        .cat-name{ font-size:13px; color:#1c2431; font-weight:500; overflow-wrap:anywhere; }
+        .cat-bar{ height:14px; background:#eef0f2; border-radius:999px; overflow:hidden; }
+        .cat-fill{ display:block; height:100%; border-radius:999px; }
+        .cat-val{ text-align:right; font-weight:700; font-size:14px; color:#1c2431; }
+        @media screen and (max-width:768px){ .cat-scores{ grid-template-columns:1fr; gap:10px; } .cat-row{ grid-template-columns:110px 1fr 34px; gap:10px; } }
+
         /* ---- rating + recommendation strip ---- */
         .rc-verdict{ display:flex; margin:0 34px 16px; background:#fff; border-radius:12px; overflow:hidden;
             box-shadow:0 8px 22px rgba(0,0,0,.22); }
@@ -1118,6 +1128,50 @@
                         </div>
                     </div>
                 </div>
+
+                {{-- ---------- Category Scores (per-section rating, bottom of Vehicle Summary) ---------- --}}
+                @php
+                    // One bar per rated category (template section with a weight and a
+                    // rating the technician recorded) — the same ratings printed beside
+                    // each section heading in the detailed checklist.
+                    $categoryScores = [];
+                    foreach ($inspection->type->sections as $cSection) {
+                        if (in_array($cSection->section_name, $skip, true)) continue;
+                        if ($cSection->weight === null) continue;
+                        $cMeta = ($sectionSummaries ?? collect())->get($cSection->id);
+                        $cRating = (float) (optional($cMeta)->rating ?: 0);
+                        if ($cRating <= 0) continue;
+                        [, $cName] = $splitNum($pick($cSection->section_name, $cSection->section_name_ar));
+                        $categoryScores[] = [
+                            'name'  => $cName,
+                            'pct'   => round($cRating / 5 * 100, 1),
+                            'label' => rtrim(rtrim(number_format($cRating, 1), '0'), '.'),
+                            // Full score green, partial amber, low red (matches the design).
+                            'color' => $cRating >= 4.95 ? '#1e9e57' : ($cRating >= 2.5 ? '#e59500' : '#e0483d'),
+                        ];
+                    }
+                @endphp
+                @if (! empty($categoryScores))
+                <div class="rc-cards">
+                    <div class="rc-card">
+                        <div class="rc-card__head">
+                            <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8" rx="1"/><rect x="12" y="6" width="3" height="12" rx="1"/><rect x="17" y="13" width="3" height="5" rx="1"/></svg></span>
+                            <span class="t">{{ $L('Category Scores') }}</span>
+                        </div>
+                        <div class="rc-card__body">
+                            <div class="cat-scores">
+                                @foreach ($categoryScores as $cs)
+                                    <div class="cat-row">
+                                        <span class="cat-name">{{ $cs['name'] }}</span>
+                                        <span class="cat-bar"><span class="cat-fill" style="width:{{ $cs['pct'] }}%; background:{{ $cs['color'] }};"></span></span>
+                                        <span class="cat-val">{{ $cs['label'] }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endif
                 </div>
 
                 {{-- Overall Rating + Recommendation now sit in the hero's middle column. --}}
