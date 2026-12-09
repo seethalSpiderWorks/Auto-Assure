@@ -116,20 +116,44 @@
     }
     $gauge = '';
     if ($usesCalculated) {
-        // Modern ring gauge: a near-full circle (60° gap at the bottom) with the
-        // progress arc in the score's band colour over a dark track, the score and
-        // condition centred inside. Replaces the old speedometer/needle/zones.
-        $cx = 200; $cy = 200; $rr = 150;
-        $ra = fn ($v) => deg2rad(240 - 3.0 * max(0, min(100, $v)));
-        $pt = function ($v) use ($cx, $cy, $rr, $ra) { $a = $ra($v); return [round($cx + $rr * cos($a), 1), round($cy - $rr * sin($a), 1)]; };
-        [$ax, $ay] = $pt(0); [$bx, $by] = $pt(100); [$sx, $sy] = $pt($scoreF);
-        $lp = $scoreF * 3.0 > 180 ? 1 : 0;
-        $scoreLbl = rtrim(rtrim(number_format($scoreF, 1), '0'), '.');
-        // Paths only — the score and condition are overlaid as HTML (reliable text /
-        // Arabic, unlike SVG <text> in dompdf's renderer).
-        $g  = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">';
-        $g .= '<path d="M '.$ax.' '.$ay.' A '.$rr.' '.$rr.' 0 1 1 '.$bx.' '.$by.'" fill="none" stroke="#1e3d4d" stroke-width="28" stroke-linecap="round"/>';
-        if ($scoreF > 0) $g .= '<path d="M '.$ax.' '.$ay.' A '.$rr.' '.$rr.' 0 '.$lp.' 1 '.$sx.' '.$sy.'" fill="none" stroke="'.$cColor.'" stroke-width="28" stroke-linecap="round"/>';
+        $cx = 200; $cy = 170; $rBand = 150; $rMinO = 133; $rMinI = 126; $rMajI = 116; $rLabel = 102; $rNeedle = 112;
+        $ang = fn ($v) => deg2rad(225 - 2.7 * max(0, min(100, $v)));
+        $pt  = function ($v, $rr) use ($cx, $cy, $ang) { $a = $ang($v); return [round($cx + $rr * cos($a), 1), round($cy - $rr * sin($a), 1)]; };
+        [$ax, $ay] = $pt(0, $rBand); [$bx, $by] = $pt(100, $rBand);
+        $arc = "M {$ax} {$ay} A {$rBand} {$rBand} 0 1 1 {$bx} {$by}";
+        // The coloured part of the arc, drawn as its own path (dompdf has no dash offsets).
+        [$sx, $sy] = $pt($scoreF, $rBand);
+        $large = $scoreF * 2.7 > 180 ? 1 : 0;
+        $valArc = $scoreF > 0 ? "M {$ax} {$ay} A {$rBand} {$rBand} 0 {$large} 1 {$sx} {$sy}" : null;
+        $na = $ang($scoreF); $nperp = $na + M_PI / 2; $nw = 6.5;
+        [$ntx, $nty] = $pt($scoreF, $rNeedle);
+        $nblx = round($cx + $nw * cos($nperp), 1); $nbly = round($cy - $nw * sin($nperp), 1);
+        $nbrx = round($cx - $nw * cos($nperp), 1); $nbry = round($cy + $nw * sin($nperp), 1);
+
+        // Needle takes the score's band colour (it sits in the inner navy area, clear
+        // of the colour ring, so it stays visible).
+        $needleColor = $cColor;
+        $g = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">';
+        if (! empty($gaugeZones)) {
+            foreach ($gaugeZones as $z) {
+                [$zx1, $zy1] = $pt($z['from'], $rBand); [$zx2, $zy2] = $pt($z['to'], $rBand);
+                $g .= '<path d="M '.$zx1.' '.$zy1.' A '.$rBand.' '.$rBand.' 0 0 1 '.$zx2.' '.$zy2.'" fill="none" stroke="'.$z['color'].'" stroke-width="22" stroke-linecap="butt"/>';
+            }
+        } else {
+            $g .= '<path d="'.$arc.'" fill="none" stroke="#2b4760" stroke-width="22" stroke-linecap="round"/>';
+            if ($valArc) $g .= '<path d="'.$valArc.'" fill="none" stroke="'.$cColor.'" stroke-width="22" stroke-linecap="round"/>';
+        }
+        for ($v = 0; $v <= 100; $v += 2.5) {
+            [$x1, $y1] = $pt($v, $rMinO); [$x2, $y2] = $pt($v, $rMinI);
+            $g .= '<line x1="'.$x1.'" y1="'.$y1.'" x2="'.$x2.'" y2="'.$y2.'" stroke="#4d6479" stroke-width="1.4"/>';
+        }
+        for ($v = 0; $v <= 100; $v += 10) {
+            [$x1, $y1] = $pt($v, $rMinO); [$x2, $y2] = $pt($v, $rMajI); [$lx, $ly] = $pt($v, $rLabel);
+            $g .= '<line x1="'.$x1.'" y1="'.$y1.'" x2="'.$x2.'" y2="'.$y2.'" stroke="#8193a4" stroke-width="2.2"/>';
+            $g .= '<text x="'.$lx.'" y="'.($ly + 4).'" font-size="12" font-family="Helvetica" fill="#c2cede" text-anchor="middle">'.$v.'</text>';
+        }
+        $g .= '<polygon points="'.$ntx.','.$nty.' '.$nblx.','.$nbly.' '.$nbrx.','.$nbry.'" fill="'.$needleColor.'"/>';
+        $g .= '<circle cx="'.$cx.'" cy="'.$cy.'" r="10" fill="#ffffff" stroke="'.$needleColor.'" stroke-width="3"/>';
         $g .= '</svg>';
         $gauge = $svgImg($g);
     }
@@ -422,25 +446,9 @@
     .gauge-score span { font-size: 16px; color: #8ea3b5; }
     .gauge-pill { text-align: center; margin-top: 8px; }
     .gauge-pill span { font-family: {!! $fSemi !!}; font-size: 14px; padding: 4px 20px; border-radius: 14px; border: 1.5px solid; }
-    .gauge-legend { text-align: center; margin-top: 14px; font-family: {!! $fSemi !!}; font-size: 8px; color: #c2cede; }
-    .gauge-legend span { margin: 0 5px; }
-    .gauge-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-{{ $end }}: 4px; }
-    /* ring gauge centre text (overlaid over the ring image) */
-    .ring-score { font-weight: bold; font-size: 30px; color: #fff; }
-    .ring-score span { font-size: 15px; color: #8ea3b5; }
-    .ring-cond { font-weight: bold; font-size: 14px; margin-top: 3px; }
 
-    /* ---- Vehicle Summary: tile grid (label on top, bold value below) ---- */
-    .vs-card { background: #fff; border: 1px solid #e7eaef; border-radius: 12px; padding: 12px 14px; }
-    .vs-head { font-weight: bold; font-size: 15px; color: #0c7a50; margin-bottom: 8px; }
-    .vs-grid { border-collapse: separate; border-spacing: 7px; width: 100%; }
-    .vs-grid td { vertical-align: top; }
-    .vs-tile { background: #f3f4f6; border-radius: 8px; padding: 7px 11px; }
-    .vs-tile .k { font-size: 8.5px; color: #8b93a1; margin-bottom: 3px; }
-    .vs-tile .v { font-weight: bold; font-size: 11.5px; color: #1c2431; }
-
-    .rc-card { background: #fff; border-radius: 12px; }
-    .rc-card__head { background: #0c7a50; color: #fff; padding: 10px 18px; border-radius: 12px 12px 0 0;
+    .rc-card { background: #fff; border-radius: 12px; border: 2px solid #12a150; }
+    .rc-card__head { background: #0c7a50; color: #fff; padding: 7px 18px; border-radius: 12px 12px 0 0;
         font-family: {!! $fHead !!}; font-weight: bold; font-size: 15px; }
     .rc-card__body { padding: 6px 18px 10px; }
     .rc-kv td { padding: 6px 2px; border-bottom: 1px solid #eef0f4; font-size: 10.5px; vertical-align: middle; }
@@ -572,14 +580,10 @@
                 {{-- Three columns: gauge | vehicle details + verdict | vehicle image.
                      Columns 1 and 3 keep the original design (gauge + legend, and the
                      full-size vehicle image); only the middle column is new. --}}
-                <td style="width:35%;vertical-align:middle;text-align:center;padding-{{ $end }}:12px;">
-                    {{-- Ring gauge: paths from the SVG, score + condition overlaid in the
-                         centre (pulled up over the fixed-height ring image). --}}
-                    <img src="{{ $gauge }}" alt="" width="185" height="185" style="display:inline-block;">
-                    <div style="margin-top:-116px;">
-                        <div class="ring-score">{{ $scoreLbl }}<span> /100</span></div>
-                        <div class="ring-cond" style="color:{{ $cColor }};">{{ $isAr ? $L($condition) : strtoupper($L($condition)) }}</div>
-                    </div>
+                <td style="width:35%;vertical-align:middle;padding-{{ $end }}:12px;">
+                    <img src="{{ $gauge }}" alt="" style="width:100%;">
+                    <div class="gauge-score">{{ $fmtRating($scoreF) }}<span> / 100</span></div>
+                    <div class="gauge-pill"><span style="color:{{ $condColor }};border-color:{{ $condColor }};">{{ $L($condition) }}</span></div>
                 </td>
                 <td style="vertical-align:middle;padding:0 0;  ">
                     {{-- Typography / colours matched to the on-screen report's rc-hero__meta. --}}
@@ -855,9 +859,16 @@
     <div class="sec-bar">{{ $L('Terms & Conditions') }}</div>
     <div class="card terms">
         @if ($isAr)
-            <p>هذا التقرير يخص المركبة التي قدمها العميل وتم اختبارها/فحصها فقط. يعتبر هذا التقرير لاغياً في حالة حدوث أي كشط أو تعديل أو حذف أو إضافة. بيانات هذا التقرير سرية وخاصة ولا يحق لأي من أفراد الشركة نشرها أو الإعلان عنها إلا بموافقة مسبقة من العميل وبموجب حكم قضائي أو طلب من الجهات المختصة. يلتزم صاحب المركبة (العميل) بالحضور مرة أخرى إذا طُلب منه.</p>
-        @else
-            <p>This report is for the vehicle provided by the customer and tested/inspected only. This report is considered void in the event of any scraping, modification, deletion, or addition. The data in this report is confidential and private and no company personnel has the right to publish or announce it except with the prior approval of the customer or according to a court ruling or a request from the competent authorities. The vehicle owner (customer) is obligated to attend again if requested.</p>
+           
+       <p>يعتمد هذا التقرير حصريًا على المركبة التي تم تقديمها وفحصها من قبل Auto Assure وقت إجراء الفحص، ويكون صالحًا فقط في تاريخ الفحص. ويُعد هذا التقرير لاغيًا وباطلًا في حال إجراء أي تعديل أو تغيير أو حذف أو إضافة على محتوياته.
+
+يُعتبر هذا التقرير سريًا للغاية، ولا يجوز نشره أو الإفصاح عنه أو مشاركته من قبل Auto Assure أو أي من موظفيها دون الحصول على موافقة مسبقة من العميل، باستثناء الحالات التي تستوجب ذلك بموجب أمر قضائي أو تعليمات صادرة عن الجهات المختصة.
+
+يلتزم مالك المركبة / العميل بإتاحة المركبة لإعادة الفحص كلما طلبت Auto Assure ذلك.</p>
+       
+       
+            @else
+            <p> This report is based solely on the vehicle presented and inspected by Auto Assure at the time of inspection and is valid only for the date of inspection. Any alteration, modification, deletion, or addition to this report shall render it null and void. The report is strictly confidential and shall not be published, disclosed, or shared by Auto Assure or its personnel without the customer's prior approval, except as required by a court order or competent authorities. The vehicle owner/customer shall make the vehicle available for re-inspection whenever requested by Auto Assure.</p>
         @endif
     </div>
 </div>
