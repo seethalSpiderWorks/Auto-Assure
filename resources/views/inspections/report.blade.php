@@ -1425,7 +1425,7 @@
         <div class="page">
             <div class="sec-bar"><span class="en">{{ $L('Damage Photos') }}</span></div>
             <div class="  photos">
-                <div class="gal gal--4">
+                <div class="gal gal--5">
                     @foreach ($damagePhotos as $m)
                         <figure>
                             <a href="{{ $m->url }}" data-fancybox="damage-photos" data-caption="{{ $m->label }}">

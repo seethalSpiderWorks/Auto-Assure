@@ -3,13 +3,13 @@
 @if (! empty($damagePhotos))
     <div class="sec-bar">{{ $L('Damage Photos') }}</div>
     <div class="card">
-        <table class="gal gal-4">
-            @foreach (array_chunk($damagePhotos, 4) as $four)
+        <table class="gal gal-5">
+            @foreach (array_chunk($damagePhotos, 5) as $five)
                 <tr class="avoid">
-                    @foreach ($four as $p)
+                    @foreach ($five as $p)
                         <td><img src="{{ $p['file'] }}" alt="">@if($p['caption'] !== '')<div class="cap">{{ $p['caption'] }}</div>@endif</td>
                     @endforeach
-                    @for ($i = count($four); $i < 4; $i++)<td></td>@endfor
+                    @for ($i = count($five); $i < 5; $i++)<td></td>@endfor
                 </tr>
             @endforeach
         </table>
