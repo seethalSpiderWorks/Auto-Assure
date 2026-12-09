@@ -651,13 +651,6 @@
             background:linear-gradient(160deg,var(--navy-2) 0%,var(--bar) 58%,#001a2b 100%); border-radius:14px; }
         .rc-hero__gauge{ flex:0 0 34%; max-width:34%; text-align:center; }
         .rc-hero__gauge .cover-gauge{ max-width:260px; }
-        /* ring gauge (score + condition centred inside the progress ring) */
-        .rc-ring{ position:relative; max-width:300px; margin:0 auto; }
-        .ring-svg{ width:100%; display:block; }
-        .ring-center{ position:absolute; top:50%; left:0; right:0; transform:translateY(-50%); text-align:center; }
-        .ring-score{ font-weight:800; font-size:44px; line-height:1; color:#fff; }
-        .ring-score span{ font-size:20px; font-weight:700; color:#8ea3b5; margin-left:2px; }
-        .ring-cond{ margin-top:8px; font-weight:700; font-size:16px; }
         /* middle column: vehicle name/year/region + rating + recommendation (on navy) */
         .rc-hero__meta{ flex:1 1 0; min-width:0; color:#fff; }
         .rc-hero__meta .vm-name{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:20px; line-height:1.15; margin-bottom:10px; }
@@ -694,9 +687,6 @@
         .rc-gauge-score span{ font-size:16px; font-weight:700; color:#8ea3b5; }
         .rc-gauge-pill{ display:inline-block; margin-top:10px; padding:5px 22px; border-radius:999px;
             font-size:14px; font-weight:700; letter-spacing:.3px; border:1.5px solid; }
-        .rc-gauge-legend{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:14px;
-            font-size:8px; font-weight:600; color:#c2cede; }
-        .rc-gauge-legend i{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle; }
 
         /* ---- Vehicle Summary: tile grid (label on top, bold value below) ---- */
         .vs-card{ flex:1 1 auto; background:#fff; border:1px solid #e7eaef; border-radius:14px; padding:16px 18px;
@@ -711,7 +701,7 @@
         .rc-cards{ display:flex; gap:16px; padding:2px 34px 16px; align-items:stretch; }
         .rc-card{ flex:1 1 0; min-width:0; background:#fff; border-radius:12px; overflow:hidden;
             border:2px solid var(--brand-2); box-shadow:0 8px 22px rgba(0,0,0,.22); }
-        .rc-card__head{ display:flex; align-items:center; gap:10px; background:var(--brand); color:#fff; padding:11px 18px; }
+        .rc-card__head{ display:flex; align-items:center; gap:10px; background:var(--brand); color:#fff; padding:7px 18px; }
         .rc-card__head .ic{ flex:0 0 auto; display:flex; }
         .rc-card__head .t{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:15px; }
         .rc-card__body{ padding:10px; }
@@ -778,10 +768,16 @@
             .rc-hero__gauge{ flex:1 1 auto; max-width:100%; width:100%; }
             .rc-hero__car{ flex:1 1 auto; width:100%; }
             .rc-hero--nogauge .rc-hero__car > img{ height:200px; max-height:200px; }
-            .rc-cards{ flex-direction:column; }
+            .rc-cards{ flex-direction:column; padding: 2px 15px 16px; }
             .rc-top--split{ flex-direction:column; padding:20px 16px 14px; }
             .rc-top--split .rc-hero{ flex:1 1 auto; max-width:100%; width:100%; }
             .rc-top--split .rc-hero__car > img{ height:200px; min-height:0; }
+            .rc-comment {
+    margin: 0 15px 18px; 
+}
+.rc-photo-meta-wrap {
+    padding: 16px 15px 0;
+}
             {{-- The three data columns get too narrow on tablets — wrap them so each
                  key/value table keeps at least ~45% of the card width (2-up). --}}
             .rc-card__cols{ flex-wrap:wrap; }
@@ -826,10 +822,10 @@
 
         {{-- On phones the data columns stack into a single readable list. --}}
         @media screen and (max-width:480px){
-            .vs-grid{ grid-template-columns:1fr; }
+            .vs-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
             .rc-card__cols{ flex-direction:column; gap:0; }
             .rc-card__cols > .rc-kv{ flex:1 1 auto; }
-        }  
+        }
 
         @page{ size:A4; margin:0; }
         @media print{
@@ -941,18 +937,40 @@
                 // with the score.
                 if ($useWeighted) { $cColor = $weightedVerdict['band']['color']; $condColor = $cColor; }
 
-                // Ring gauge geometry: a near-full circle (60° gap at the bottom), the
-                // progress arc filled in the score's band colour over a dark track.
-                $cx = 200; $cy = 200; $rr = 150;
-                $ra = fn ($v) => deg2rad(240 - 3.0 * max(0, min(100, $v)));
-                $pt = function ($v) use ($cx, $cy, $rr, $ra) {
-                    $a = $ra($v);
+                // Gauge geometry (225°..-45° sweep).
+                $cx = 200; $cy = 170;
+                $rBand = 150; $rMinO = 133; $rMinI = 126; $rMajI = 116; $rLabel = 102; $rNeedle = 112;
+                $ang = fn ($v) => deg2rad(225 - 2.7 * max(0, min(100, $v)));
+                $pt  = function ($v, $rr) use ($cx, $cy, $ang) {
+                    $a = $ang($v);
                     return [round($cx + $rr * cos($a), 1), round($cy - $rr * sin($a), 1)];
                 };
-                [$ax, $ay] = $pt(0); [$bx, $by] = $pt(100); [$sx, $sy] = $pt($scoreF);
-                $ringTrack = "M {$ax} {$ay} A {$rr} {$rr} 0 1 1 {$bx} {$by}";
-                $lp = $scoreF * 3.0 > 180 ? 1 : 0;
-                $ringProg = $scoreF > 0 ? "M {$ax} {$ay} A {$rr} {$rr} 0 {$lp} 1 {$sx} {$sy}" : null;
+                [$ax, $ay] = $pt(0, $rBand); [$bx, $by] = $pt(100, $rBand);
+                $arc = "M {$ax} {$ay} A {$rBand} {$rBand} 0 1 1 {$bx} {$by}";
+                $na = $ang($scoreF); $nperp = $na + M_PI / 2; $nw = 6.5;
+                [$ntx, $nty] = $pt($scoreF, $rNeedle);
+                $nblx = round($cx + $nw * cos($nperp), 1); $nbly = round($cy - $nw * sin($nperp), 1);
+                $nbrx = round($cx - $nw * cos($nperp), 1); $nbry = round($cy + $nw * sin($nperp), 1);
+
+                // Weighted gauge: arc painted as the real VERDICT_BANDS zones (each
+                // contiguous from its own min to the next band's min), low→high, so the
+                // needle sits in its band and the legend matches. Empty for overall-rating
+                // templates, which keep the even-split arc + legend.
+                $gaugeZones = [];
+                $gaugeLegend = [];
+                if ($useWeighted) {
+                    $ascBands = array_reverse(Inspection::VERDICT_BANDS);
+                    foreach ($ascBands as $bi => $b) {
+                        $zEnd = isset($ascBands[$bi + 1]) ? (float) $ascBands[$bi + 1]['min'] : 100.0;
+                        [$zx1, $zy1] = $pt((float) $b['min'], $rBand);
+                        [$zx2, $zy2] = $pt($zEnd, $rBand);
+                        $gaugeZones[]  = ['color' => $b['color'], 'd' => "M {$zx1} {$zy1} A {$rBand} {$rBand} 0 0 1 {$zx2} {$zy2}"];
+                        $gaugeLegend[] = ['color' => $b['color'], 'label' => $isAr ? $b['condition_ar'] : $b['condition']];
+                    }
+                }
+                // Needle takes the score's band colour (it sits in the inner navy area,
+                // clear of the colour ring, so it stays visible).
+                $needleColor = $cColor;
 
                 // Hero vehicle image (falls back to a report photo, then the stock art).
                 $coverVehImg = $inspection->vehicleImageUrl()
@@ -1016,19 +1034,31 @@
                 <div class="rc-hero{{ $usesCalculated ? '' : ' rc-hero--nogauge' }}">
                     @if ($usesCalculated)
                     <div class="rc-hero__gauge">
-                        {{-- Ring gauge: progress arc in the score's band colour over a dark
-                             track, with the score and condition centred inside. --}}
-                        <div class="rc-ring">
-                            <svg class="ring-svg" viewBox="0 0 400 400" role="img" aria-label="Overall rating {{ $scoreLbl }} of 100">
-                                <path d="{{ $ringTrack }}" fill="none" stroke="#1e3d4d" stroke-width="28" stroke-linecap="round"/>
-                                @if ($ringProg)
-                                    <path d="{{ $ringProg }}" fill="none" stroke="{{ $cColor }}" stroke-width="28" stroke-linecap="round"/>
-                                @endif
-                            </svg>
-                            <div class="ring-center">
-                                <div class="ring-score">{{ $scoreLbl }}<span>/100</span></div>
-                                <div class="ring-cond" style="color:{{ $cColor }};@unless($isAr) letter-spacing:2px;@endunless">{{ $isAr ? $L($condition) : strtoupper($L($condition)) }}</div>
-                            </div>
+                        <svg class="cover-gauge" viewBox="0 0 400 300" width="100%" role="img" aria-label="Overall rating {{ $scoreLbl }} of 100">
+                            @if (! empty($gaugeZones))
+                                @foreach ($gaugeZones as $z)
+                                    <path d="{{ $z['d'] }}" fill="none" stroke="{{ $z['color'] }}" stroke-width="22" stroke-linecap="butt"/>
+                                @endforeach
+                            @else
+                                <path d="{{ $arc }}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="22" stroke-linecap="round"/>
+                                <path pathLength="100" d="{{ $arc }}" fill="none" stroke="{{ $cColor }}" stroke-width="22"
+                                      stroke-linecap="round" stroke-dasharray="{{ $scoreF }} 100" stroke-dashoffset="0"/>
+                            @endif
+                            @for ($v = 0; $v <= 100; $v += 2.5)
+                                @php [$mox,$moy] = $pt($v,$rMinO); [$mix,$miy] = $pt($v,$rMinI); @endphp
+                                <line x1="{{ $mox }}" y1="{{ $moy }}" x2="{{ $mix }}" y2="{{ $miy }}" stroke="rgba(255,255,255,.28)" stroke-width="1.4"/>
+                            @endfor
+                            @for ($v = 0; $v <= 100; $v += 10)
+                                @php [$Mox,$Moy] = $pt($v,$rMinO); [$Mix,$Miy] = $pt($v,$rMajI); [$lx2,$ly2] = $pt($v,$rLabel); @endphp
+                                <line x1="{{ $Mox }}" y1="{{ $Moy }}" x2="{{ $Mix }}" y2="{{ $Miy }}" stroke="rgba(255,255,255,.5)" stroke-width="2.2"/>
+                                <text x="{{ $lx2 }}" y="{{ $ly2 }}" font-size="12" font-weight="600" fill="#c2cede" text-anchor="middle" dominant-baseline="central" font-family="Poppins,sans-serif">{{ $v }}</text>
+                            @endfor
+                            <polygon points="{{ $ntx }},{{ $nty }} {{ $nblx }},{{ $nbly }} {{ $nbrx }},{{ $nbry }}" fill="{{ $needleColor }}"/>
+                            <circle cx="{{ $cx }}" cy="{{ $cy }}" r="10" fill="#fff" stroke="{{ $needleColor }}" stroke-width="3"/>
+                        </svg>
+                        <div style="margin-top:-34px;">
+                            <div class="rc-gauge-score">{{ $scoreLbl }}<span> / 100</span></div>
+                            <div class="rc-gauge-pill" style="color:{{ $condColor }}; border-color:{{ $condColor }}; background:{{ $condColor }}1f;">{{ $L($condition) }}</div>
                         </div>
                     </div>
                     {{-- middle column: vehicle name/year/region + rating + recommendation --}}
@@ -1066,17 +1096,25 @@
                 </div>
                 @if ($usesCalculated)</div>@endif
 
-                {{-- ---------- Vehicle Summary (tile grid) ---------- --}}
+                {{-- ---------- Vehicle Summary (3-column key/value card) ---------- --}}
                 <div class="rc-cards">
-                    <div class="vs-card">
-                        <div class="vs-head">{{ $L('Vehicle Summary') }}</div>
-                        <div class="vs-grid">
-                            @foreach ($dataRows as $sp)
-                                <div class="vs-tile">
-                                    <div class="k">{{ $L($sp[0]) }}</div>
-                                    <div class="v"><bdi>{{ $sp[1] }}</bdi></div>
-                                </div>
-                            @endforeach
+                    <div class="rc-card">
+                        <div class="rc-card__head">
+                            <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 1 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>
+                            <span class="t">{{ $L('Vehicle Summary') }}</span>
+                        </div>
+                        <div class="rc-card__body">
+                            {{-- One grid, filled column by column: rows are shared across the
+                                 columns, so a value that wraps on one side keeps the rows level
+                                 on the other. The middle column is shaded green (is-alt).
+                                 Stacks into a single list on small screens. --}}
+                            <div class="rc-kvgrid" style="grid-template-rows:repeat({{ $dataPer }}, auto);">
+                                @foreach ($dataRows as $sp)
+                                    <div class="rc-kvi{{ ($loop->iteration % $dataPer === 0 || $loop->last) ? ' is-last' : '' }}{{ $loop->index % $dataPer === 0 ? ' is-first' : '' }}{{ intdiv($loop->index, $dataPer) === 1 ? ' is-alt' : '' }}">
+                                        <span class="k">{{ $L($sp[0]) }}</span><span class="v"><bdi>{{ $sp[1] }}</bdi></span>
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1594,15 +1632,14 @@
                     
                     @if($isAr)
                     {{-- Wording from the bilingual preview (report_preview.blade.php). --}}
-                    <p>هذا التقرير يخص المركبة التي قدمها العميل وتم اختبارها/فحصها فقط.
-                     يعتبر هذا التقرير لاغياً في حالة حدوث أي كشط أو تعديل أو حذف أو إضافة.
-                    بيانات هذا التقرير سرية وخاصة ولا يحق لأي من أفراد الشركة نشرها أو الإعلان عنها إلا بموافقة مسبقة من العميل وبموجب حكم قضائي أو طلب من الجهات المختصة.
-                     يلتزم صاحب المركبة (العميل) بالحضور مرة أخرى إذا طُلب منه.</p>
+                    <p>يعتمد هذا التقرير حصريًا على المركبة التي تم تقديمها وفحصها من قبل Auto Assure وقت إجراء الفحص، ويكون صالحًا فقط في تاريخ الفحص. ويُعد هذا التقرير لاغيًا وباطلًا في حال إجراء أي تعديل أو تغيير أو حذف أو إضافة على محتوياته.
+
+يُعتبر هذا التقرير سريًا للغاية، ولا يجوز نشره أو الإفصاح عنه أو مشاركته من قبل Auto Assure أو أي من موظفيها دون الحصول على موافقة مسبقة من العميل، باستثناء الحالات التي تستوجب ذلك بموجب أمر قضائي أو تعليمات صادرة عن الجهات المختصة.
+
+يلتزم مالك المركبة / العميل بإتاحة المركبة لإعادة الفحص كلما طلبت Auto Assure ذلك.</p>
                     @else
-                    <p>This report is for the vehicle provided by the customer and tested/inspected only.
-                     This report is considered void in the event of any scraping, modification, deletion, or addition.
-                    The data in this report is confidential and private and no company personnel has the right to publish or announce it except with the prior approval of the customer or according to a court ruling or a request from the competent authorities.
-                     The vehicle owner (customer) is obligated to attend again if requested.</p>
+                    <p>This report is based solely on the vehicle presented and inspected by Auto Assure at the time of inspection and is valid only for the date of inspection. Any alteration, modification, deletion, or addition to this report shall render it null and void. 
+                        The report is strictly confidential and shall not be published, disclosed, or shared by Auto Assure or its personnel without the customer's prior approval, except as required by a court order or competent authorities. The vehicle owner/customer shall make the vehicle available for re-inspection whenever requested by Auto Assure.</p>
                     @endif
                 </div>
             </div>
