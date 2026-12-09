@@ -383,11 +383,12 @@
     // the gauge layout (summary card + verdict strip) than beside the image.
     $comment = filled($inspection->summary) ? $pick($inspection->summary, $inspection->summary_ar) : null;
     $commentRoom = $usesCalculated ? 700 : 1400;
-    // The Category Scores card (added below the Vehicle Summary) takes room on the
-    // fixed cover, so reserve for it — otherwise a long comment overflows the cover
-    // and splits across the page break. Two categories per row.
-    $catRows = empty($categoryScores) ? 0 : (int) ceil(count($categoryScores) / 2);
-    if ($catRows) $commentRoom -= 120 + 50 * $catRows;
+    // The Category Scores card (added below the Vehicle Summary) takes a little room
+    // on the fixed cover, so reserve a small amount per row. The comment card is kept
+    // unsplittable (page-break-inside:avoid) so if it still doesn't fit it moves whole
+    // to page 2 rather than splitting across the page break.
+    $catRows = (empty($categoryScores) || ! ($inspection->type->show_category_scores ?? true)) ? 0 : (int) ceil(count($categoryScores) / 2);
+    if ($catRows) $commentRoom -= 10 * $catRows;
     $commentOnCover = $comment !== null && mb_strlen($comment) + 90 * substr_count($comment, "\n") <= $commentRoom;
     // Document icon for the Inspector Comment header (matches the screen report).
     $commentIcon = $svgImg('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>');
