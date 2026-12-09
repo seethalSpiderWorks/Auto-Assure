@@ -1151,7 +1151,7 @@
                         ];
                     }
                 @endphp
-                @if (! empty($categoryScores))
+                @if (! empty($categoryScores) && ($inspection->type->show_category_scores ?? true))
                 <div class="rc-cards">
                     <div class="rc-card">
                         <div class="rc-card__head">
@@ -1326,7 +1326,7 @@
         @endphp
         @if (! empty($damageDiagrams))
         <div class="page">
-            <div class="sec-bar"><span class="en">{{ $L('Damage Points') }}</span></div>
+            <div class="sec-bar"><span class="en">{{ $L($basicReport ? 'Paint Inspection Images' : 'Damage Points') }}</span></div>
             {{-- Diagrams are capped in height so the body and the under-body views
                  share one printed page instead of taking a page each. --}}
             <div class="card" style="break-inside:avoid;">

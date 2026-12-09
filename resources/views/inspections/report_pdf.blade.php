@@ -668,7 +668,7 @@
     @endif
 
     {{-- ---------- Category Scores: one bar per rated category, directly below the Vehicle Summary ---------- --}}
-    @if (! empty($categoryScores))
+    @if (! empty($categoryScores) && ($inspection->type->show_category_scores ?? true))
         <div style="padding:0 34px 16px;">
             <div class="rc-card">
                 <div class="rc-card__head">{{ $L('Category Scores') }}</div>

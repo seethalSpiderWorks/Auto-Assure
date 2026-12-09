@@ -8,7 +8,7 @@
 @foreach (array_values($damageDiagrams) as $d)
     @if ($loop->first)
         <div class="avoid">
-            <div class="sec-bar">{{ $L('Damage Points') }}</div>
+            <div class="sec-bar">{{ $L($basicReport ? 'Paint Inspection Images' : 'Damage Points') }}</div>
             <div class="card">@include('inspections._report_pdf_damage_row', ['d' => $d])</div>
         </div>
     @else

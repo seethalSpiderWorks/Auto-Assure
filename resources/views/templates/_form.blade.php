@@ -78,6 +78,17 @@
             </div>
         </div>
 
+        {{-- Category Scores: the card of per-section score bars printed under the
+             Vehicle Summary on the report and the PDF. --}}
+        <div class="form-group mb-0 border-top pt-3 mt-3">
+            <label class="form-label d-block mb-2">Show the Category Scores in the report?</label>
+            <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" id="show_category_scores" name="show_category_scores" value="1"
+                       @checked(old('show_category_scores', $type->show_category_scores ?? true))>
+                <label class="custom-control-label" for="show_category_scores">Yes — print a score bar for each rated section under the Vehicle Summary</label>
+            </div>
+        </div>
+
         {{-- Summary options: the titles the inspection's "Summary — a note per
              area" block asks for, in this order. None set means the inspection
              falls back to the standard areas (Exterior, Interior, Engine, …). --}}
