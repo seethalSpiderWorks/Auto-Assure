@@ -125,6 +125,7 @@ class InspectionTypeController extends Controller
             'has_diagnostic_media' => ['nullable', 'boolean'],
             'has_calculated_verdict' => ['nullable', 'boolean'],
             'show_name_in_report' => ['nullable', 'boolean'],
+            'show_category_scores' => ['nullable', 'boolean'],
         ]) + [
             // Unchecked switches are absent from the POST body, so read them
             // off the request rather than trusting the validated array.
@@ -132,6 +133,7 @@ class InspectionTypeController extends Controller
             'has_diagnostic_media' => $request->boolean('has_diagnostic_media'),
             'has_calculated_verdict' => $request->boolean('has_calculated_verdict'),
             'show_name_in_report' => $request->boolean('show_name_in_report'),
+            'show_category_scores' => $request->boolean('show_category_scores'),
         ];
 
         // "Name[ar]الاسم" typed into the English box fills the Arabic one, the

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class InspectionType extends Model
 {
-    protected $fillable = ['name', 'name_ar', 'description', 'description_ar', 'is_active', 'sequence', 'has_diagnostic_media', 'has_calculated_verdict', 'show_name_in_report'];
+    protected $fillable = ['name', 'name_ar', 'description', 'description_ar', 'is_active', 'sequence', 'has_diagnostic_media', 'has_calculated_verdict', 'show_name_in_report', 'show_category_scores'];
 
     /**
      * Templates whose report prints the basic format the client asked for —
@@ -62,7 +62,7 @@ class InspectionType extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'has_diagnostic_media' => 'boolean', 'has_calculated_verdict' => 'boolean', 'show_name_in_report' => 'boolean'];
+        return ['is_active' => 'boolean', 'has_diagnostic_media' => 'boolean', 'has_calculated_verdict' => 'boolean', 'show_name_in_report' => 'boolean', 'show_category_scores' => 'boolean'];
     }
 
     public function sections(): HasMany

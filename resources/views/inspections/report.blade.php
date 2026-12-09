@@ -1151,7 +1151,7 @@
                         ];
                     }
                 @endphp
-                @if (! empty($categoryScores))
+                @if (! empty($categoryScores) && ($inspection->type->show_category_scores ?? true))
                 <div class="rc-cards">
                     <div class="rc-card">
                         <div class="rc-card__head">
