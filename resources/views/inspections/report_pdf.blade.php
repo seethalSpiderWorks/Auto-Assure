@@ -923,14 +923,13 @@
     <div class="sec-bar">{{ $L('Terms & Conditions') }}</div>
     <div class="card terms">
         @if ($isAr)
-           
-       <p>يعتمد هذا التقرير حصريًا على المركبة التي تم تقديمها وفحصها من قبل Auto Assure وقت إجراء الفحص، ويكون صالحًا فقط في تاريخ الفحص. ويُعد هذا التقرير لاغيًا وباطلًا في حال إجراء أي تعديل أو تغيير أو حذف أو إضافة على محتوياته.
+        <p>يعتمد هذا التقرير حصراً على المركبة التي تم تقديمها وفحصها من قبل شركة أوتو أشور (Auto Assure) وقت إجراء الفحص، ويكون سارياً فقط في تاريخ الفحص.
 
-يُعتبر هذا التقرير سريًا للغاية، ولا يجوز نشره أو الإفصاح عنه أو مشاركته من قبل Auto Assure أو أي من موظفيها دون الحصول على موافقة مسبقة من العميل، باستثناء الحالات التي تستوجب ذلك بموجب أمر قضائي أو تعليمات صادرة عن الجهات المختصة.
+ويُعتبر هذا التقرير لاغياً وباطلاً في حال إجراء أي تغيير أو تعديل أو حذف أو إضافة على محتوياته.
 
-يلتزم مالك المركبة / العميل بإتاحة المركبة لإعادة الفحص كلما طلبت Auto Assure ذلك.</p>
-       
-       
+يُعد هذا التقرير سرياً للغاية، ولا يجوز لشركة أوتو أشور أو أي من موظفيها نشره أو الإفصاح عن محتوياته أو مشاركته مع أي طرف آخر دون الحصول على موافقة مسبقة من العميل، باستثناء الحالات التي تتطلب ذلك بموجب أمر قضائي أو بناءً على طلب الجهات المختصة.
+
+ويلتزم مالك المركبة / العميل بإتاحة المركبة لإعادة الفحص كلما طلبت شركة أوتو أشور ذلك.</p>
             @else
             <p> This report is based solely on the vehicle presented and inspected by Auto Assure at the time of inspection and is valid only for the date of inspection. Any alteration, modification, deletion, or addition to this report shall render it null and void. The report is strictly confidential and shall not be published, disclosed, or shared by Auto Assure or its personnel without the customer's prior approval, except as required by a court order or competent authorities. The vehicle owner/customer shall make the vehicle available for re-inspection whenever requested by Auto Assure.</p>
         @endif
